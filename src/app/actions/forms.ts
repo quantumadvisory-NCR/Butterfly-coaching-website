@@ -3,7 +3,7 @@
 import { eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { describeUtm } from "@/lib/campaign";
-import { getSettings } from "@/lib/content/public";
+import { getMediaMap, getSettings } from "@/lib/content/public";
 import { db } from "@/lib/db";
 import { enquiries, newsletterSubscribers, programmes } from "@/lib/db/schema";
 import { escapeHtml, sendEmail } from "@/lib/email";
@@ -11,6 +11,7 @@ import { siteUrl } from "@/lib/env";
 import { sanitisePlainText } from "@/lib/sanitise";
 import { issueFormToken, rateLimit, verifyFormToken } from "@/lib/security";
 import { openMasterClasses } from "@/lib/settings";
+import { downloadHref } from "@/lib/utils";
 import { ENQUIRY_LABELS, type FormState, enquirySchema, newsletterSchema } from "@/lib/validation/forms";
 
 const GENERIC_ERROR = "Sorry, something went wrong on our side. Please try again, or contact us by phone or WhatsApp.";
@@ -192,6 +193,9 @@ export async function subscribeNewsletter(_prev: FormState, formData: FormData):
  * can reply with the guide. Nothing is emailed to the visitor automatically,
  * and the confirmation they see says so honestly.
  */
+/** The name the programme guide gets on the visitor's device. */
+const GUIDE_FILENAME = "BCA-Programme-Guide-2026.pdf";
+
 export async function requestGuide(_prev: FormState, formData: FormData): Promise<FormState> {
   const values = echo(formData, ["email"]);
   // Honeypot: real visitors never see or fill this field. Pretend it worked.
@@ -226,5 +230,17 @@ export async function requestGuide(_prev: FormState, formData: FormData): Promis
     console.error("[guide] failed to store the request", error);
     return { status: "error", message: GENERIC_ERROR, values };
   }
-  return { status: "success", values: { email } };
+  return { status: "success", values: { email }, download: await guideDownload() };
+}
+
+/** The programme guide PDF (Settings > Downloads), as a link that downloads it; none until one is set. */
+async function guideDownload(): Promise<FormState["download"]> {
+  try {
+    const [settings, media] = await Promise.all([getSettings(), getMediaMap()]);
+    const file = media[settings.downloads.programmeGuide ?? ""];
+    if (!file || file.kind !== "file") return undefined;
+    return { href: downloadHref(file.url, GUIDE_FILENAME), filename: GUIDE_FILENAME };
+  } catch {
+    return undefined; // the request is saved either way; the guide also goes by email
+  }
 }

@@ -20,7 +20,8 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
             <li key={item.href} className="flex items-center gap-1.5">
               <CaretRightIcon aria-hidden className="size-3.5 text-muted" />
               {last ? (
-                <span aria-current="page" className="inline-flex min-h-11 items-center text-ink">
+                // Not a link, so no tap-target height: when the trail wraps on a phone, its second line sits close.
+                <span aria-current="page" className="inline-flex min-h-6 items-center text-ink">
                   {item.label}
                 </span>
               ) : (

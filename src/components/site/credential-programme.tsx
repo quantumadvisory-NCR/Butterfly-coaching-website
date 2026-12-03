@@ -170,7 +170,9 @@ export function CredentialJourney({ credential, modules }: { credential: string;
           <p className="mt-3 max-w-xl text-lead text-ink">{journey.intro}</p>
           <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4 max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-4 md:mt-7">
             {figures.map((figure) => (
-              <div key={figure.label} className="flex flex-col-reverse">
+              // Reversed (the value shows above its label); justify-end keeps every value at the top of its
+              // cell, so the numbers stay on one line when a label wraps onto more lines than the others.
+              <div key={figure.label} className="flex flex-col-reverse justify-end">
                 <dt className="mt-1 text-sm">{figure.label}</dt>
                 <dd>
                   {/* A yellow highlighter stripe behind the lower half of each figure. */}

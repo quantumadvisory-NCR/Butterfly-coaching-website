@@ -14,6 +14,8 @@ export type FormState = {
   errors?: Record<string, string>;
   /** Echo of the submitted values so a failed submission keeps what the visitor typed. */
   values?: Record<string, string>;
+  /** A file to download straight away on success, e.g. the programme guide. */
+  download?: { href: string; filename: string };
 };
 
 export const IDLE: FormState = { status: "idle" };

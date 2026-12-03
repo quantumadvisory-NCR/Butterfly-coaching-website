@@ -253,7 +253,9 @@ function EnquiryFormInner({ type: baseType, programmes, defaultProgrammeId, clas
       </div>
 
       {aboutOrganisation && (
-        <div className="grid gap-5 sm:grid-cols-2">
+        // Bottom-aligned: "How many people would take part? (optional)" wraps onto two lines in a half-width
+        // column, and its dropdown should still sit level with the "Your role" box beside it.
+        <div className="grid gap-5 sm:grid-cols-2 sm:items-end">
           <Field id={id("roleTitle")} label="Your role" error={errors.roleTitle} optional>
             {(describedBy) => (
               <input

@@ -21,7 +21,9 @@ const SOCIAL = [
   { key: "x", label: "X", Icon: XLogoIcon },
 ] as const;
 
-const linkClass = "inline-flex min-h-11 items-center text-lilac underline-offset-4 transition-colors hover:text-white hover:underline";
+// 44 px tall on one line (a comfortable tap target); a link that wraps onto two lines keeps the same
+// 10 px above and below, so the links in a column stay evenly spaced (December 2026).
+const linkClass = "inline-flex min-h-11 items-center py-2.5 text-lilac underline-offset-4 transition-colors hover:text-white hover:underline";
 const headingClass = "font-text text-[0.8125rem] font-bold uppercase tracking-[0.1em] !text-white";
 
 function FooterLink({ node }: { node: NavNode }) {

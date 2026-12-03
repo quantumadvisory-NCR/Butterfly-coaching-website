@@ -199,7 +199,7 @@ function FounderCompact({ data, ctx, founder }: { data: BlockProps<"profiles">["
             {facts.length > 0 && (
               <dl className="m-0 mt-4 flex flex-wrap gap-x-6 gap-y-3">
                 {facts.map((fact) => (
-                  <div key={fact.label} className="flex flex-col-reverse">
+                  <div key={fact.label} className="flex flex-col-reverse justify-end">
                     <dt className="text-[0.8125rem] leading-snug text-mauve">{fact.label}</dt>
                     <dd className="m-0 font-grotesk text-[1.625rem] leading-tight text-ink-deep">{fact.value}</dd>
                   </div>
@@ -281,7 +281,7 @@ export async function ProfilesBlock({ data, ctx }: BlockProps<"profiles">) {
               {facts.length > 0 && (
                 <dl className="mt-8 grid max-w-2xl grid-cols-1 gap-5 min-[30rem]:grid-cols-3 max-lg:col-span-2 max-lg:mt-0 max-md:grid-cols-3 max-md:gap-3">
                   {facts.map((fact) => (
-                    <div key={fact.label} className="flex flex-col-reverse border-l-2 border-accent pl-4 max-md:pl-3">
+                    <div key={fact.label} className="flex flex-col-reverse justify-end border-l-2 border-accent pl-4 max-md:pl-3">
                       <dt className="text-sm leading-snug text-muted max-md:text-[0.8125rem]">{fact.label}</dt>
                       <dd className="font-display text-[1.75rem] font-bold leading-tight tracking-tight text-navy max-md:text-[1.375rem]">{fact.value}</dd>
                     </div>

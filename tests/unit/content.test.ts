@@ -1,8 +1,9 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { FAQS, NAVIGATION, PAGES, POST_IMAGES, PROGRAMMES, REDIRECTS, TESTIMONIALS } from "@seed/content";
-import { MEDIA } from "@seed/media";
+import { DOCUMENTS, MEDIA } from "@seed/media";
+import { DEFAULT_SETTINGS, SETTINGS_GROUPS } from "@/lib/settings";
 import { hrefSchema, objectSchema } from "@/lib/blocks/fields";
 import { BLOCKS, defaultBlockData, getBlock, mediaIdsInSections, validateBlockData } from "@/lib/blocks/registry";
 import { sanitiseRichText } from "@/lib/sanitise";
@@ -295,5 +296,30 @@ describe("emphasis markup", () => {
     expect(html).toContain(">practise</strong>");
     expect(html).toContain(">revisit</strong>");
     expect(html).not.toMatch(/lav|circle|scribble|fx-tag/);
+  });
+});
+
+describe("brochures and the programme guide", () => {
+  it("ships every listed PDF, and each is a real PDF", () => {
+    expect(DOCUMENTS.length).toBe(4);
+    for (const doc of DOCUMENTS) {
+      const file = path.join("public", doc.url);
+      expect(existsSync(file), doc.url).toBe(true);
+      expect(readFileSync(file).subarray(0, 5).toString("latin1"), doc.url).toBe("%PDF-");
+    }
+  });
+
+  it("gives Levels 1, 2 and 3 their own brochure", () => {
+    const keys = new Set(DOCUMENTS.map((doc) => doc.key));
+    for (const slug of ["level-1-acc", "level-2-pcc", "level-3-mcc"]) {
+      const programme = PROGRAMMES.find((p) => p.slug === slug)!;
+      expect("brochure" in programme && programme.brochure, slug).toBe(`brochure.${slug}`);
+      expect(keys.has(`brochure.${slug}`)).toBe(true);
+    }
+  });
+
+  it("has a Downloads setting for the programme guide, empty until set", () => {
+    expect(SETTINGS_GROUPS.downloads.fields.map((f) => f.name)).toEqual(["programmeGuide"]);
+    expect(DEFAULT_SETTINGS.downloads.programmeGuide).toBeNull();
   });
 });

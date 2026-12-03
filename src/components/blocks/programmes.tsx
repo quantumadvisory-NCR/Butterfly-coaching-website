@@ -83,8 +83,10 @@ function ServiceCard({ p, ctx, stacked }: { p: ProgrammeView; ctx: BlockContext;
   return (
     <li
       className={cn(
-        "press fx-card reveal group relative isolate grid overflow-hidden rounded-card border border-line bg-surface max-sm:grid-cols-[minmax(0,0.36fr)_minmax(0,1fr)] sm:grid-cols-[minmax(0,0.42fr)_minmax(0,1fr)] md:grid-cols-1",
-        !stacked && "xl:grid-cols-[minmax(0,0.42fr)_minmax(0,1fr)]",
+        // Stacked (photo above text): the text row takes any spare height, so in a row of cards every title
+        // starts straight under its photo and "Learn more" sits at the foot (December 2026).
+        "press fx-card reveal group relative isolate grid overflow-hidden rounded-card border border-line bg-surface max-sm:grid-cols-[minmax(0,0.36fr)_minmax(0,1fr)] sm:grid-cols-[minmax(0,0.42fr)_minmax(0,1fr)] md:grid-cols-1 md:grid-rows-[auto_1fr]",
+        !stacked && "xl:grid-cols-[minmax(0,0.42fr)_minmax(0,1fr)] xl:grid-rows-1",
       )}
     >
       {image && (

@@ -157,6 +157,7 @@ export const PROGRAMMES = [
     badge: "icf.level-1",
     heroImage: "photo.programme-acc-learning-lab",
     cardImage: "photo.programme-acc-learning-lab",
+    brochure: "brochure.level-1-acc",
     isFeatured: true,
     seoTitle: "Level 1 ACC Coach Programme: ICF accredited coach training",
     seoDescription:
@@ -216,6 +217,7 @@ export const PROGRAMMES = [
     badge: "icf.level-2",
     heroImage: "photo.programme-pcc-deep-practice",
     cardImage: "photo.programme-pcc-deep-practice",
+    brochure: "brochure.level-2-pcc",
     isFeatured: true,
     seoTitle: "Level 2 PCC Coach Programme: ICF accredited coach training",
     seoDescription:
@@ -277,6 +279,7 @@ export const PROGRAMMES = [
     badge: "icf.level-3",
     heroImage: "photo.programme-mcc-mastery",
     cardImage: "photo.programme-mcc-mastery",
+    brochure: "brochure.level-3-mcc",
     isFeatured: true,
     seoTitle: "Level 3 MCC Programme: ICF accredited coach training",
     seoDescription:

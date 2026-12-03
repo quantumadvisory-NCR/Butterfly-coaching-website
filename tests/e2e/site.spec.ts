@@ -317,8 +317,17 @@ test.describe("homepage design (November 2026)", () => {
     await expect(table.getByRole("row", { name: /Format/ })).toContainText("100% online · English");
     await expect(table.getByRole("row", { name: /Tentative duration/ })).toContainText("42 to 46 weeks");
     await expect(page.locator("#programmes")).not.toContainText("instalments");
-    // Every level has its brochure link under the button (the guide form until a PDF is uploaded).
-    await expect(table.getByRole("link", { name: /brochure/i })).toHaveCount(3);
+    // Every level has its brochure under the button, and a click downloads the PDF.
+    const brochures = table.getByRole("link", { name: /brochure/i });
+    await expect(brochures).toHaveCount(3);
+    for (const [i, slug] of ["level-1-acc", "level-2-pcc", "level-3-mcc"].entries()) {
+      await expect(brochures.nth(i)).toHaveAttribute("download", `BCA-${slug}-brochure.pdf`);
+      const file = await page.request.get((await brochures.nth(i).getAttribute("href"))!);
+      expect(file.status()).toBe(200);
+      expect(file.headers()["content-type"]).toContain("application/pdf");
+    }
+    const [download] = await Promise.all([page.waitForEvent("download"), brochures.first().click()]);
+    expect(download.suggestedFilename()).toBe("BCA-level-1-acc-brochure.pdf");
     await table.getByRole("link", { name: "Enroll: Level 2: PCC Coach Programme" }).click();
     await expect(page).toHaveURL(/\/level-2-pcc-coach-program\/#enquire$/);
   });
@@ -420,6 +429,21 @@ test.describe("learning journeys", () => {
     for (const phase of ["Refine", "Embody", "Certify"]) await expect(mcc.getByRole("heading", { name: phase, exact: true })).toBeVisible();
     await expect(mcc.getByText("Mentor coaching 10h")).toBeVisible();
     await expect(mcc.getByText("2,605 hrs")).toBeVisible();
+  });
+
+  test("each level's page offers its own brochure, which downloads", async ({ page }) => {
+    for (const [path, slug] of [
+      ["/level-1-acc-coach-program/", "level-1-acc"],
+      ["/level-2-pcc-coach-program/", "level-2-pcc"],
+      ["/level-3-mcc-program/", "level-3-mcc"],
+    ] as const) {
+      await page.goto(path);
+      const button = page.getByRole("link", { name: "Download brochure" }).first();
+      await expect(button).toBeVisible();
+      const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+      expect(download.suggestedFilename()).toBe(`BCA-${slug}-brochure.pdf`);
+      expect(await download.failure()).toBeNull();
+    }
   });
 });
 

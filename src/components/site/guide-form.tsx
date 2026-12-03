@@ -47,15 +47,42 @@ function Form({ variant, label, idPrefix, formNote, onReset }: Props & { onReset
     if (state.status === "success") track("generate_lead", { form_type: "guide", page_path: pathname });
   }, [state.status, pathname]);
 
+  // The programme guide downloads straight away (Settings > Downloads); the link below is there
+  // in case the browser holds the download back.
+  const downloaded = useRef(false);
+  const download = state.status === "success" ? state.download : undefined;
+  useEffect(() => {
+    if (!download || downloaded.current) return;
+    downloaded.current = true;
+    const link = document.createElement("a");
+    link.href = download.href;
+    link.download = download.filename;
+    link.rel = "noopener";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    track("download", { label: "Programme guide", page_path: pathname });
+  }, [download, pathname]);
+
   if (state.status === "success") {
     const email = state.values?.email;
     return (
       <div role="status" className={cn("flex items-center gap-3.5", variant === "panel" ? "rounded-[1.25rem] bg-white px-5 py-[1.125rem]" : "px-1 py-1.5")}>
         <Check />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <strong className="text-base text-ink-deep">Thank you. We&rsquo;ll send you the guide shortly.</strong>
+          <strong className="text-base text-ink-deep">{download ? "Thank you. Your programme guide is downloading." : <>Thank you. We&rsquo;ll send you the guide shortly.</>}</strong>
           <span className="text-sm text-mauve">
-            {email ? <>It will come to {email}. </> : null}
+            {download ? (
+              <>
+                Not started?{" "}
+                <a href={download.href} download={download.filename} className="font-semibold text-lav-deep underline underline-offset-2">
+                  Download the guide (PDF)
+                </a>
+                .{" "}
+              </>
+            ) : email ? (
+              <>It will come to {email}. </>
+            ) : null}
             <button type="button" onClick={onReset} className="cursor-pointer text-lav-deep underline underline-offset-2">
               Use another email
             </button>

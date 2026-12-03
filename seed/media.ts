@@ -204,3 +204,47 @@ export const MEDIA: MediaSeed[] = [
     usedOn: "About BCA",
   },
 ];
+
+/** A downloadable document (PDF) in the media library, served from /public. */
+export type DocumentSeed = {
+  key: string;
+  url: string;
+  /** Shown as the item's title in the media library. */
+  title: string;
+  licence: string;
+  usedOn: string;
+};
+
+const BROCHURE_LICENCE = "BCA's own brochure, supplied by the owner on 4 December 2026.";
+
+/** The 2026 brochures and programme guide, exactly as the owner supplied them (4 December 2026). */
+export const DOCUMENTS: DocumentSeed[] = [
+  {
+    key: "brochure.level-1-acc",
+    url: "/brochures/BCA-Level1-ACC-Brochure-2026.pdf",
+    title: "Level 1 ACC brochure 2026 (The Foundation Program)",
+    licence: BROCHURE_LICENCE,
+    usedOn: "Level 1 programme page and the fees table's Brochure (PDF) link",
+  },
+  {
+    key: "brochure.level-2-pcc",
+    url: "/brochures/BCA-Level2-Integrated-Brochure-2026.pdf",
+    title: "Level 2 integrated ACC + PCC brochure 2026 (The Master Program)",
+    licence: BROCHURE_LICENCE,
+    usedOn: "Level 2 programme page and the fees table's Brochure (PDF) link",
+  },
+  {
+    key: "brochure.level-3-mcc",
+    url: "/brochures/BCA-Level3-MCC-Brochure-2026.pdf",
+    title: "Level 3 MCC brochure 2026 (The Mastery Program)",
+    licence: BROCHURE_LICENCE,
+    usedOn: "Level 3 programme page and the fees table's Brochure (PDF) link",
+  },
+  {
+    key: "guide.programme-2026",
+    url: "/brochures/BCA-Master-Deck-2026.pdf",
+    title: "Programme guide 2026 (the BCA master deck)",
+    licence: "BCA's own programme guide, supplied by the owner on 4 December 2026.",
+    usedOn: "Downloads when someone asks for the programme guide (homepage and guide sections)",
+  },
+];

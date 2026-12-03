@@ -125,6 +125,15 @@ const newsletter = [
   { type: "text", name: "consentText", label: "Consent line under the form", maxLength: 240 },
 ] as const satisfies readonly Field[];
 
+const downloads = [
+  {
+    type: "file",
+    name: "programmeGuide",
+    label: "Programme guide (PDF)",
+    help: "Downloads straight to the visitor's device as soon as they ask for the programme guide (the homepage form and the guide sections). Each level's own brochure is set on the programme, under Programmes.",
+  },
+] as const satisfies readonly Field[];
+
 const integrations = [
   {
     type: "url",
@@ -173,6 +182,7 @@ export const SETTINGS_GROUPS = {
   masterClasses: { label: "Master classes", fields: masterClasses },
   footer: { label: "Footer", fields: footer },
   newsletter: { label: "Newsletter", fields: newsletter },
+  downloads: { label: "Downloads", fields: downloads },
   integrations: { label: "Booking and analytics", fields: integrations },
   // The typefaces are fixed in the code (Playfair Display and Plus Jakarta Sans, the owner's brief of 25 November 2026).
   theme: { label: "Colours", fields: theme },
@@ -189,6 +199,7 @@ export type SiteSettings = {
   masterClasses: DataOf<typeof masterClasses>;
   footer: DataOf<typeof footer>;
   newsletter: DataOf<typeof newsletter>;
+  downloads: DataOf<typeof downloads>;
   integrations: DataOf<typeof integrations>;
   theme: DataOf<typeof theme>;
 };
@@ -266,6 +277,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     body: "Occasional notes on coaching practice and upcoming cohorts.",
     consentText: "We only use your email to send the newsletter. Unsubscribe at any time.",
   },
+  downloads: { programmeGuide: null },
   integrations: { bookingUrl: "", ga4Id: "", gtmId: "", consentBanner: true },
   theme: DEFAULT_THEME,
 };

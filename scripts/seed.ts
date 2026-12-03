@@ -9,12 +9,12 @@
  * Ids are derived from stable keys, so re-running updates rows in place.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { count, sql } from "drizzle-orm";
 import { DRAFT_POSTS, FACULTY, FAQS, NAVIGATION, PAGES, POST_IMAGES, PROGRAMMES, REDIRECTS, TESTIMONIALS } from "../seed/content";
-import { MEDIA } from "../seed/media";
+import { DOCUMENTS, MEDIA } from "../seed/media";
 import { validateBlockData } from "../src/lib/blocks/registry";
 import { buildPageSnapshot } from "../src/lib/content/snapshot";
 import { closeDb, db } from "../src/lib/db";
@@ -30,6 +30,12 @@ export function seedId(key: string): string {
 }
 
 const mediaId = (key: string | null | undefined) => (key ? seedId(`media:${key}`) : null);
+/** A brochure or guide PDF's id; fails on a key that is not in seed/media.ts DOCUMENTS. */
+const documentId = (key: string) => {
+  if (!DOCUMENTS.some((doc) => doc.key === key)) throw new Error(`Seed references unknown document "${key}"`);
+  return mediaId(key);
+};
+const PUBLIC_DIR = path.resolve("public");
 
 /** Replaces "@media:<key>" references anywhere in a block's data with real ids. */
 function resolveMedia(value: unknown): unknown {
@@ -135,13 +141,34 @@ export async function seed(options: { reset?: boolean; quiet?: boolean } = {}) {
       const { id: _id, ...update } = row;
       await tx.insert(s.media).values(row).onConflictDoUpdate({ target: s.media.id, set: update });
     }
-    log(`${MEDIA.length} media items`);
+    // Brochures and the programme guide: PDFs served from /public, like the images above.
+    for (const doc of DOCUMENTS) {
+      const row = {
+        id: mediaId(doc.key)!,
+        kind: "file" as const,
+        source: "bca" as const,
+        storage: "static" as const,
+        url: doc.url,
+        filename: doc.url.split("/").pop()!,
+        mimeType: "application/pdf",
+        sizeBytes: statSync(path.join(PUBLIC_DIR, doc.url)).size,
+        width: null,
+        height: null,
+        alt: "",
+        caption: doc.title,
+        licence: doc.licence,
+      };
+      const { id: _id, ...update } = row;
+      await tx.insert(s.media).values(row).onConflictDoUpdate({ target: s.media.id, set: update });
+    }
+    log(`${MEDIA.length} media items and ${DOCUMENTS.length} documents`);
 
     /* ---- settings (only fills gaps: never overwrites what the owner has changed) ---- */
     const settings = structuredClone(DEFAULT_SETTINGS);
     settings.brand.logoLight = mediaId("brand.logo-light");
     settings.brand.logoDark = mediaId("brand.logo-dark");
     settings.brand.defaultOgImage = mediaId("photo.hero-coaching-conversation");
+    settings.downloads.programmeGuide = mediaId("guide.programme-2026");
     for (const [key, value] of Object.entries(settings)) {
       await tx.insert(s.siteSettings).values({ key, value }).onConflictDoNothing();
     }
@@ -195,6 +222,7 @@ export async function seed(options: { reset?: boolean; quiet?: boolean } = {}) {
         badgeId: mediaId(p.badge),
         heroImageId: mediaId(p.heroImage),
         cardImageId: mediaId(p.cardImage),
+        brochureId: "brochure" in p && p.brochure ? documentId(p.brochure) : null,
         seoTitle: p.seoTitle,
         seoDescription: p.seoDescription,
         status: "published" as const,

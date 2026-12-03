@@ -257,12 +257,15 @@ Send an old address to a new one. Use **Permanent** when a page has moved for go
 | Master classes | The classes people can enquire about on the enquiry page, and the text above its form |
 | Footer | The short description and copyright name |
 | Newsletter | Footer signup on or off, and its wording |
+| Downloads | The programme guide PDF, which downloads the moment someone asks for the guide |
 | Booking and analytics | Booking link; Google Analytics or Tag Manager; the consent banner |
 | Colours | The five brand colours (the typefaces are fixed in the code) |
 
 **Announcement bar:** the yellow strip above the menu on every page. The quickest way in is **Dashboard > Edit the announcement bar**, which also tells you whether the bar is showing. Tick **Show the announcement bar**, write the text (for example "Next ACC cohort enrolling now · Limited seats") and set the **Announcement link** (for example "Reserve my seat" going to `/level-1-acc-coach-program/`). Leave the link's label empty and the whole announcement becomes the link instead. Since the brief of 25 November 2026 the bar reads "Know about our next cohort · Limited seats · Reserve my seat →", with the link on "Reserve my seat" (one wording per action across the site). The preview under the form shows the bar exactly as visitors will see it, or explains why it is hidden.
 
 To show a date, write `{date}` where it belongs, for example "Next ACC cohort starts {date} · Limited seats", and pick the **Cohort start date**. The bar then stays hidden while there is no date and hides itself after the date has passed, so visitors never see a placeholder.
+
+**Downloads:** the **Programme guide (PDF)** downloads straight to the visitor's device as soon as they submit their email in a programme guide form (the homepage hero and the guide sections), and the request still arrives in **Enquiries**. Since 4 December 2026 it is the 2026 master deck. To change it, choose or upload another PDF here; every form uses the new one at once. Each level's own brochure is set on the programme instead (**Programmes**, open the programme, **Images and brochure**).
 
 **Need help panel:** each option is a label, a link and a short description. Links can be a page address or the shortcuts `booking`, `whatsapp` and `phone`.
 

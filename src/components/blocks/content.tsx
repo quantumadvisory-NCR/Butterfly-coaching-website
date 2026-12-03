@@ -257,8 +257,14 @@ export function FeatureListBlock(props: BlockProps<"feature_list">) {
             <ol className="mt-4 flex max-w-md flex-wrap items-center gap-x-2 gap-y-2.5">
               {data.sequence.map((word, i) => {
                 const last = i === data.sequence.length - 1;
+                // Each arrow travels with the chip after it, so a wrapped row never ends in an arrow pointing at nothing.
                 return (
                   <li key={`${word}-${i}`} className="flex items-center gap-2">
+                    {i > 0 && (
+                      <span aria-hidden className="font-bold text-accent">
+                        →
+                      </span>
+                    )}
                     <span
                       className={cn(
                         "fx-chip rounded-full border px-3.5 py-1.5 font-sans text-[0.9375rem] font-semibold text-navy",
@@ -267,11 +273,6 @@ export function FeatureListBlock(props: BlockProps<"feature_list">) {
                     >
                       {word}
                     </span>
-                    {!last && (
-                      <span aria-hidden className="font-bold text-accent">
-                        →
-                      </span>
-                    )}
                   </li>
                 );
               })}
@@ -288,8 +289,10 @@ export function FeatureListBlock(props: BlockProps<"feature_list">) {
           )}
         </div>
         <div className="relative lg:col-span-7 lg:row-span-2 lg:self-center">
-          {/* The thread joining the numbers: through the card edges on desktop, down the number column on phones and tablets. */}
-          <span aria-hidden className="absolute bottom-10 left-[2.4375rem] top-10 w-px bg-gradient-to-b from-accent via-lav-200 to-transparent max-lg:bottom-6 max-lg:left-6 max-lg:top-3" />
+          {/* The thread joining the numbers, centred under the 48 px number badges. Desktop: through the card edges,
+              28 px card padding plus half a badge (52 px). Phones and tablets (no card padding, globals.css .why-step):
+              down the number column, half a badge (24 px). */}
+          <span aria-hidden className="absolute bottom-10 left-[3.25rem] top-10 w-px bg-gradient-to-b from-accent via-lav-200 to-transparent max-lg:bottom-6 max-lg:left-6 max-lg:top-3" />
           <ol className="relative grid gap-4 md:gap-5">
             {items.map((item, i) => (
               <li key={`${item.title}-${i}`} className="reveal lift-card why-step group flex flex-col gap-4 p-5 sm:flex-row sm:gap-5 sm:p-6 md:p-7">
@@ -511,7 +514,7 @@ export function TrustStripBlock(props: BlockProps<"trust_strip">) {
           {facts.length > 0 && (
             <dl className="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-line pt-6 min-[30rem]:grid-cols-3 lg:col-span-2">
               {facts.map((fact) => (
-                <div key={fact.label} className="flex flex-col-reverse border-l-2 border-accent pl-4">
+                <div key={fact.label} className="flex flex-col-reverse justify-end border-l-2 border-accent pl-4">
                   <dt className="text-sm leading-snug text-muted">{fact.label}</dt>
                   <dd className="font-display text-2xl font-bold tracking-tight text-navy">{fact.value}</dd>
                 </div>

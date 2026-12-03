@@ -167,7 +167,7 @@ export async function ProgrammeTemplate({
         <section aria-label="Programme at a glance" className="border-y border-line bg-page">
           <dl className="container-site grid grid-cols-2 gap-x-6 gap-y-6 py-8 md:grid-cols-3 md:py-10 lg:flex lg:flex-wrap lg:justify-between">
             {facts.map((fact) => (
-              <div key={fact.label} className="flex flex-col-reverse border-l-2 border-accent pl-4">
+              <div key={fact.label} className="flex flex-col-reverse justify-end border-l-2 border-accent pl-4">
                 <dt className="text-sm text-muted">{fact.label}</dt>
                 <dd className="font-display text-xl font-bold tracking-tight text-navy md:text-2xl">{fact.value}</dd>
               </div>

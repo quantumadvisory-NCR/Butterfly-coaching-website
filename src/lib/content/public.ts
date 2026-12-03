@@ -16,8 +16,15 @@ import { normalisePath } from "@/lib/utils";
 
 export const CONTENT_TAG = "content";
 
+/**
+ * The content cache's name. Vercel keeps cached data across deployments, so changing it starts
+ * a deployment with fresh content (December 2026: the brochures and programme guide, written to
+ * the database just before that deployment).
+ */
+const CACHE_VERSION = "bca-2026-12";
+
 function cached<A extends unknown[], R>(key: string, fn: (...args: A) => Promise<R>) {
-  return cache(unstable_cache(fn, ["bca", key], { tags: [CONTENT_TAG], revalidate: 3600 }));
+  return cache(unstable_cache(fn, [CACHE_VERSION, key], { tags: [CONTENT_TAG], revalidate: 3600 }));
 }
 
 /** During `next build` the database may be unreachable; fall back so the build still completes. */

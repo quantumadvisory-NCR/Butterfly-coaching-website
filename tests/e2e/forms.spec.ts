@@ -159,10 +159,13 @@ test.describe("enquiry forms", () => {
     await expect(form.getByRole("alert")).toContainText("valid email");
 
     await form.getByLabel("Free programme guide").fill(email);
-    await form.getByRole("button", { name: "Get the programme guide" }).click();
+    // The programme guide (Settings > Downloads) downloads straight away.
+    const [download] = await Promise.all([page.waitForEvent("download"), form.getByRole("button", { name: "Get the programme guide" }).click()]);
+    expect(download.suggestedFilename()).toBe("BCA-Programme-Guide-2026.pdf");
+    expect(await download.failure()).toBeNull();
     const status = page.locator("#programme-guide").getByRole("status");
-    await expect(status).toContainText("send you the guide");
-    await expect(status).toContainText(email);
+    await expect(status).toContainText("Your programme guide is downloading");
+    await expect(status.getByRole("link", { name: "Download the guide (PDF)" })).toHaveAttribute("download", "BCA-Programme-Guide-2026.pdf");
     const [row] = await sql`select type, name, source_path from enquiries where email = ${email}`;
     expect(row).toMatchObject({ type: "guide", name: email, source_path: "/" });
 
