@@ -108,14 +108,14 @@ test.describe("page builder", () => {
     await page.getByRole("dialog").getByRole("button", { name: /^Rich text/ }).click();
     await page.getByRole("button", { name: "Save draft" }).click();
     // Rich text is required, so the save is refused and the section is flagged.
-    await expect(page.getByRole("status")).toContainText("Please fix the highlighted fields");
+    await expect(page.getByRole("status").filter({ hasText: "Please fix the highlighted fields" }).first()).toBeVisible();
     await expect(page.getByText("Needs attention").first()).toBeVisible();
     await page.locator(".tiptap").click();
     await page.keyboard.type("Body text for the test page.");
     await page.getByRole("button", { name: "Save draft" }).click();
     // A new page moves to its own address, and the confirmation is still shown there.
     await expect(page).toHaveURL(/\/admin\/pages\/[0-9a-f-]{36}\/\?saved=1$/);
-    await expect(page.getByRole("status")).toContainText("Draft saved");
+    await expect(page.getByRole("status").filter({ hasText: "Draft saved" }).first()).toBeVisible();
     editUrl = page.url().split("?")[0]!;
     const id = editUrl.split("/").filter(Boolean).pop()!;
 
@@ -152,7 +152,7 @@ test.describe("page builder", () => {
     await page.getByRole("button", { name: /Call to action/ }).click();
     await page.getByLabel("Heading").fill("Second heading, not yet live");
     await page.getByRole("button", { name: "Save draft" }).click();
-    await expect(page.getByRole("status")).toContainText("Draft saved");
+    await expect(page.getByRole("status").filter({ hasText: "Draft saved" }).first()).toBeVisible();
     await expect(page.getByText("Unpublished changes").first()).toBeVisible();
     await visitor.goto(path);
     await expect(visitor.getByRole("heading", { name: "First draft heading" })).toBeVisible();
@@ -203,7 +203,7 @@ test.describe("content flows to the public site", () => {
     await page.getByRole("link", { name: "Level 1: ACC Coach Programme", exact: true }).click();
     await page.getByLabel("Tagline").fill(tagline);
     await save(page, page.getByRole("button", { name: "Save changes" }));
-    await expect(page.getByRole("status")).toContainText("Saved");
+    await expect(page.getByRole("status").filter({ hasText: "Saved" }).first()).toBeVisible();
 
     await page.goto("/level-1-acc-coach-program/");
     await expect(page.getByText(tagline)).toBeVisible();
@@ -216,7 +216,7 @@ test.describe("content flows to the public site", () => {
       await page.getByRole("link", { name: "Level 3: MCC Programme", exact: true }).click();
       await page.getByLabel("ICF accreditation status").selectOption(status);
       await save(page, page.getByRole("button", { name: "Save changes" }));
-      await expect(page.getByRole("status")).toContainText("Saved");
+      await expect(page.getByRole("status").filter({ hasText: "Saved" }).first()).toBeVisible();
       await page.goto("/level-3-mcc-program/");
     };
     await page.goto("/level-3-mcc-program/");
@@ -246,7 +246,7 @@ test.describe("content flows to the public site", () => {
     await page.goBack();
     await page.getByLabel("Approval").selectOption("approved");
     await save(page, page.getByRole("button", { name: "Save changes" }));
-    await expect(page.getByRole("status")).toContainText("Saved");
+    await expect(page.getByRole("status").filter({ hasText: "Saved" }).first()).toBeVisible();
     await page.goto("/testimonial/");
     await expect(page.getByText(name)).toBeVisible();
 

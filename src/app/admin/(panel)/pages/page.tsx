@@ -5,7 +5,7 @@ import { ListFilter } from "@/components/admin/list-filter";
 import { PageHeader, RecordCell, RecordRow, RecordTable, StatusBadge } from "@/components/admin/ui";
 import { listPages } from "@/lib/admin/page-store";
 import { requireUser } from "@/lib/auth";
-import { formatDate } from "@/lib/utils";
+import { formatDate, viewOnSite } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Pages" };
 
@@ -52,7 +52,7 @@ export default async function PagesListPage() {
                   Edit<span className="sr-only"> {page.title}</span>
                 </Link>
                 {page.status === "published" && (
-                  <a href={page.path} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-primary hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:rounded-full max-md:border max-md:border-line max-md:bg-surface max-md:px-5 max-md:hover:border-primary max-md:hover:no-underline">
+                  <a href={viewOnSite(page.path)} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-primary hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:rounded-full max-md:border max-md:border-line max-md:bg-surface max-md:px-5 max-md:hover:border-primary max-md:hover:no-underline">
                     View<span className="sr-only"> {page.title} (opens in a new tab)</span>
                   </a>
                 )}

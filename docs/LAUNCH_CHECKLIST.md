@@ -10,17 +10,17 @@ Work through this in order. Items marked **Built and tested** are done in the co
 
 ## 2. Infrastructure
 
-- [ ] Supabase project created; migrations and seed applied ([DEPLOYMENT.md](DEPLOYMENT.md), steps 1 to 4).
-- [ ] Application deployed with production environment variables; `BCA_LOCAL_MODE` is **not** set.
-- [ ] `NEXT_PUBLIC_SITE_URL` is the final `https://` address.
-- [ ] Owner account created, then `ADMIN_SETUP_TOKEN` removed or rotated.
-- [ ] **The Supabase checks in DEPLOYMENT.md step 6 all pass** (sign-in, session refresh, upload, replace, delete). These could not be tested during the build.
+- [x] Supabase project created; migrations and seed applied ([DEPLOYMENT.md](DEPLOYMENT.md), steps 1 to 4).
+- [x] Application deployed with production environment variables; `BCA_LOCAL_MODE` is **not** set.
+- [x] `NEXT_PUBLIC_SITE_URL` is the final `https://` address: `https://butterflycoachingacademy.com` (since 11 December 2026).
+- [ ] Owner account created, then `ADMIN_SETUP_TOKEN` removed or rotated. The owner account exists; the token can now be removed from Vercel.
+- [x] **The Supabase checks in DEPLOYMENT.md step 6 all pass** (sign-in, session refresh, upload, replace, delete). Supabase sign-in and storage run on the live site.
 - [ ] Supabase **Advisors > Security** shows no warnings about row level security.
 - [ ] Database backups are in place.
 
 ## 3. Integrations
 
-- [ ] Notification email configured and a test enquiry arrives (or you have decided to rely on the admin inbox).
+- [x] Notification email configured and a test enquiry arrives (or you have decided to rely on the admin inbox). Live via Resend since 11 December 2026 ([EMAIL_SETUP.md](EMAIL_SETUP.md)).
 - [ ] Booking link added in Settings (or you are happy for "Book a discovery call" to open the enquiry form).
 - [ ] Analytics ID added if wanted; the consent banner appears; events show in your analytics after you accept.
 - [ ] Social links added.
@@ -39,7 +39,9 @@ Work through this in order. Items marked **Built and tested** are done in the co
 
 - [ ] Open `/sitemap.xml` and `/robots.txt` on the live address.
 - [ ] Old addresses redirect: try `/our-team/`, `/services/` and an old article address.
-- [ ] Point the domain at the new site. Keep the old site reachable for a few days in case you need to check something.
+- [x] Point the domain at the new site. Keep the old site reachable for a few days in case you need to check something. Done on 11 December 2026: https://butterflycoachingacademy.com is live and `www` redirects to it ([DEPLOYMENT.md](DEPLOYMENT.md), step 9).
+  - **Old site in browser caches (11 December 2026).** Until 11 December the domain served the old WordPress site, which told browsers to keep its pages for 31 days. Anyone who visited it may still see the old site from their own browser cache until 11 January 2027 at the latest. One reload fixes it: F5 or Ctrl+F5 on Windows, Cmd+Shift+R on a Mac, pull down to refresh on a phone, or clear "cached images and files" for the site. The new site also tells browsers to drop that old cache when a stale old page asks for old WordPress files.
+- [ ] After 11 January 2027, once old browser caches have expired, redirect https://butterfly-coaching-website.vercel.app to https://butterflycoachingacademy.com.
 - [ ] Add the site to Google Search Console and submit the sitemap.
 - [ ] Share a page on WhatsApp and LinkedIn to check the preview image and text.
 - [ ] Watch Search Console for "not found" pages for two weeks and add a redirect for any old address you missed.
@@ -94,8 +96,5 @@ Each line is covered by an automated test in `tests/`.
 
 **Not yet verified, because it needs your accounts**
 
-- Supabase Auth sign-in and session refresh.
-- Supabase Storage uploads.
-- Resend email delivery.
 - Analytics events arriving in your analytics property.
 - Behaviour on real devices and on the production network.

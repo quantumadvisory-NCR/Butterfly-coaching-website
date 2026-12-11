@@ -7,7 +7,7 @@ import { deleteEntityAction, saveEntityAction } from "@/app/admin/actions/conten
 import type { MediaView } from "@/app/admin/actions/operations";
 import { ENTITIES, type EntityKey } from "@/lib/admin/entities";
 import type { Field } from "@/lib/blocks/fields";
-import { cn } from "@/lib/utils";
+import { cn, viewOnSite } from "@/lib/utils";
 import { ConfirmButton } from "./confirm-button";
 import { FieldRenderer, type RefOptions } from "./field-renderer";
 import { MediaLibraryProvider } from "./media-picker";
@@ -111,7 +111,7 @@ export function EntityForm({ entityKey, id, initial, refOptions, media, canDelet
               {pending ? "Saving" : id ? "Save changes" : `Create ${config.singular}`}
             </button>
             {publicHref && (
-              <a href={publicHref} target="_blank" rel="noopener noreferrer" className="btn btn-quiet btn-sm">
+              <a href={viewOnSite(publicHref)} target="_blank" rel="noopener noreferrer" className="btn btn-quiet btn-sm">
                 View on site<span className="sr-only"> (opens in a new tab)</span>
               </a>
             )}

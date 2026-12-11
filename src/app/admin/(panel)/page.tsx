@@ -33,7 +33,7 @@ import { getSettings } from "@/lib/content/public";
 import { db } from "@/lib/db";
 import { enquiries } from "@/lib/db/schema";
 import { integrationStatus } from "@/lib/env";
-import { cn, formatDateTime } from "@/lib/utils";
+import { cn, formatDateTime, viewOnSite } from "@/lib/utils";
 import { ENQUIRY_LABELS } from "@/lib/validation/forms";
 
 type IconType = ComponentType<{ className?: string; weight?: "regular" | "bold" | "fill" }>;
@@ -211,7 +211,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </h1>
             <p className="mt-2 max-w-xl text-[0.9375rem] text-white/80">{summary}</p>
             <div className="mt-5 flex flex-wrap gap-2.5">
-              <a href="/" target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+              <a href={viewOnSite("/")} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
                 <ArrowSquareOutIcon aria-hidden weight="bold" className="size-4" />
                 View the website<span className="sr-only"> (opens in a new tab)</span>
               </a>

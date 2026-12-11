@@ -1,6 +1,7 @@
 /**
  * Database checks. Read-only, so they are safe to run against any database.
- * `npm test` runs them against a throwaway local database (bca_test).
+ * In local mode (BCA_LOCAL_MODE=1) `npm test` runs them against a throwaway local database (bca_test);
+ * otherwise against DATABASE_URL, which in the main folder is the live site (these checks only read).
  */
 import { getTableName, is, sql } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";

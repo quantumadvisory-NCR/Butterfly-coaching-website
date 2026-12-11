@@ -6,7 +6,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { supabaseUrl } from "@/lib/env";
+import { AUTH_COOKIE_OPTIONS, supabaseUrl } from "@/lib/env";
 
 function env() {
   const url = supabaseUrl();
@@ -20,6 +20,7 @@ export async function supabaseServer() {
   const { url, anon } = env();
   const store = await cookies();
   return createServerClient(url, anon, {
+    cookieOptions: AUTH_COOKIE_OPTIONS,
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

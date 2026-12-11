@@ -7,6 +7,7 @@ import { EmptyState, PageHeader, RecordCell, RecordRow, RecordTable, StatusBadge
 import { entityByRoute } from "@/lib/admin/entities";
 import { listEntities } from "@/lib/admin/entity-store";
 import { requireUser } from "@/lib/auth";
+import { viewOnSite } from "@/lib/utils";
 
 type Props = { params: Promise<{ entity: string }> };
 
@@ -93,7 +94,7 @@ export default async function EntityListPage({ params }: Props) {
                     Edit<span className="sr-only"> {row.title}</span>
                   </Link>
                   {row.href && (
-                    <a href={row.href} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-primary hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:rounded-full max-md:border max-md:border-line max-md:bg-surface max-md:px-5 max-md:hover:border-primary max-md:hover:no-underline">
+                    <a href={viewOnSite(row.href)} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-primary hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:rounded-full max-md:border max-md:border-line max-md:bg-surface max-md:px-5 max-md:hover:border-primary max-md:hover:no-underline">
                       View<span className="sr-only"> {row.title} (opens in a new tab)</span>
                     </a>
                   )}

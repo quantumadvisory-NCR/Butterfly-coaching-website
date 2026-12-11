@@ -10,7 +10,7 @@ import { enquiries, newsletterSubscribers, programmes } from "@/lib/db/schema";
 import { emailConfigured, escapeHtml, sendEmail } from "@/lib/email";
 import { siteUrl } from "@/lib/env";
 import { sanitisePlainText } from "@/lib/sanitise";
-import { issueFormToken, rateLimit, verifyFormToken } from "@/lib/security";
+import { issueFormToken, mailboxKey, privateKey, rateLimit, verifyFormToken } from "@/lib/security";
 import { openMasterClasses } from "@/lib/settings";
 import { downloadHref } from "@/lib/utils";
 import { ENQUIRY_LABELS, type FormState, enquirySchema, newsletterSchema } from "@/lib/validation/forms";
@@ -138,22 +138,32 @@ export async function submitEnquiry(_prev: FormState, formData: FormData): Promi
     ];
     const present = lines.filter((line): line is [string, string] => Boolean(line[1]));
     const adminLink = `${siteUrl()}/admin/enquiries/${enquiryId}/`;
-    const result = await sendEmail({
-      to,
-      replyTo: input.email,
-      subject: `New ${ENQUIRY_LABELS[input.type].toLowerCase()} from ${input.name}`,
-      text: `${present.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nOpen in the admin: ${adminLink}`,
-      html: `<table cellpadding="6" style="font-family:sans-serif;font-size:14px">${present
-        .map(([k, v]) => `<tr><td style="color:#555;vertical-align:top"><b>${escapeHtml(k)}</b></td><td>${escapeHtml(v).replace(/\n/g, "<br>")}</td></tr>`)
-        .join("")}</table><p style="font-family:sans-serif;font-size:14px"><a href="${adminLink}">Open in the admin</a></p>`,
+    const id = enquiryId;
+    // Sent after the reply (11 December 2026), so the visitor reaches the thank-you page without waiting for the email service.
+    after(async () => {
+      try {
+        const result = await sendEmail({
+          to,
+          replyTo: input.email,
+          subject: `New ${ENQUIRY_LABELS[input.type].toLowerCase()} from ${input.name}`,
+          text: `${present.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nOpen in the admin: ${adminLink}`,
+          html: `<table cellpadding="6" style="font-family:sans-serif;font-size:14px">${present
+            .map(([k, v]) => `<tr><td style="color:#555;vertical-align:top"><b>${escapeHtml(k)}</b></td><td>${escapeHtml(v).replace(/\n/g, "<br>")}</td></tr>`)
+            .join("")}</table><p style="font-family:sans-serif;font-size:14px"><a href="${adminLink}">Open in the admin</a></p>`,
+        });
+        await db().update(enquiries).set({ notificationStatus: result }).where(eq(enquiries.id, id));
+      } catch (error) {
+        console.error("[enquiry] could not send the team notice", error);
+      }
     });
-    await db().update(enquiries).set({ notificationStatus: result }).where(eq(enquiries.id, enquiryId));
 
+    // Optional: a failure here must not tell the visitor their (already saved) enquiry failed.
     if (input.consentMarketing) {
       await db()
         .insert(newsletterSubscribers)
         .values({ email: input.email, name: sanitisePlainText(input.name), sourcePath: input.sourcePath })
-        .onConflictDoNothing();
+        .onConflictDoNothing()
+        .catch((error) => console.error("[enquiry] newsletter opt-in failed", error));
     }
   } catch (error) {
     console.error("[enquiry] failed to store enquiry", error);
@@ -190,9 +200,8 @@ export async function subscribeNewsletter(_prev: FormState, formData: FormData):
 
 /**
  * "Get the programme guide": an email address only. Saved in Enquiries as a
- * "Programme guide request" and sent to the team like any enquiry, so someone
- * can reply with the guide. Nothing is emailed to the visitor automatically,
- * and the confirmation they see says so honestly.
+ * "Programme guide request"; the guide (Settings > Downloads) downloads at once,
+ * and when email is set up the visitor is also emailed it and the team is told.
  */
 /** The name the programme guide gets on the visitor's device. */
 const GUIDE_FILENAME = "BCA-Programme-Guide-2026.pdf";
@@ -223,8 +232,20 @@ export async function requestGuide(_prev: FormState, formData: FormData): Promis
     const to = (process.env.ENQUIRY_NOTIFY_TO || settings.contact.email).split(",").map((s) => s.trim()).filter(Boolean);
     download = await guideDownload();
     const guide = download;
-    // The visitor gets the guide by email as well when email is set up (see docs/EMAIL_SETUP.md).
-    emailed = Boolean(guide) && emailConfigured();
+    // The visitor gets the guide by email as well when email is set up (see docs/EMAIL_SETUP.md): at most
+    // twice a day per inbox and 200 a day in all, so the form cannot be used to flood someone's inbox or
+    // spend the sending allowance. If the check itself fails, no visitor email (the download and the
+    // team notice still go ahead).
+    const mayEmail =
+      Boolean(guide) &&
+      emailConfigured() &&
+      (await rateLimit("guide-email", 2, 24 * 60 * 60, privateKey(mailboxKey(email)))
+        .then((ok) => ok && rateLimit("guide-email-all", 200, 24 * 60 * 60, "all"))
+        .catch((error) => {
+          console.error("[guide] could not check the guide email limits", error);
+          return false;
+        }));
+    emailed = mayEmail;
     // Both emails go out after the reply, so the guide starts downloading at once.
     after(async () => {
       try {
@@ -236,7 +257,7 @@ export async function requestGuide(_prev: FormState, formData: FormData): Promis
             text: `${email} asked for the programme guide (fees, dates and session times).\nSent from: ${sourcePath ?? "the website"}\n\nOpen in the admin: ${adminLink}`,
             html: `<p style="font-family:sans-serif;font-size:14px"><b>${escapeHtml(email)}</b> asked for the programme guide (fees, dates and session times).<br>Sent from: ${escapeHtml(sourcePath ?? "the website")}</p><p style="font-family:sans-serif;font-size:14px"><a href="${adminLink}">Open in the admin</a></p>`,
           }),
-          guide ? sendGuide(email, guide, settings.contact.email) : Promise.resolve("skipped" as const),
+          guide && mayEmail ? sendGuide(email, guide, settings.contact.email) : Promise.resolve("skipped" as const),
         ]);
         await db()
           .update(enquiries)
@@ -255,8 +276,21 @@ export async function requestGuide(_prev: FormState, formData: FormData): Promis
 
 /** Emails the visitor their programme guide: attached, with a download link in case the attachment is stripped. */
 async function sendGuide(email: string, download: NonNullable<FormState["download"]>, replyTo: string) {
-  const url = new URL(download.href, siteUrl()).toString();
   const site = siteUrl();
+  // Links to our own site carry a query string. Besides showing in analytics where the visit came from, it
+  // makes a fresh address: the old WordPress site told browsers to keep its pages (and a 404 for the PDF)
+  // for 31 days, and a browser holding one would otherwise show that instead of the new site.
+  const own = new URL(site).origin;
+  const tagged = (href: string) => {
+    const link = new URL(href, site);
+    if (link.origin === own) {
+      link.searchParams.set("utm_source", "programme-guide");
+      link.searchParams.set("utm_medium", "email");
+    }
+    return link.toString();
+  };
+  const url = tagged(download.href);
+  const home = tagged("/");
   return sendEmail({
     to: [email],
     replyTo: replyTo || undefined,
@@ -266,14 +300,14 @@ async function sendGuide(email: string, download: NonNullable<FormState["downloa
       "Your programme guide, with fees, dates and session times, is attached to this email.",
       `You can also download it here: ${url}`,
       "If you have a question about which level suits you, simply reply to this email.",
-      `Butterfly Coaching Academy\n${site}`,
+      `Butterfly Coaching Academy\n${home}`,
     ].join("\n\n"),
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#2b2b2b;max-width:560px">
 <p>Thank you for your interest in Butterfly Coaching Academy.</p>
 <p>Your programme guide, with fees, dates and session times, is attached to this email.</p>
 <p><a href="${escapeHtml(url)}" style="display:inline-block;background:#f5b700;color:#1f1f1f;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px">Download the programme guide (PDF)</a></p>
 <p>If you have a question about which level suits you, simply reply to this email.</p>
-<p style="color:#6b6b6b">Butterfly Coaching Academy<br><a href="${escapeHtml(site)}" style="color:#6b6b6b">${escapeHtml(site.replace(/^https?:\/\//, ""))}</a></p>
+<p style="color:#6b6b6b">Butterfly Coaching Academy<br><a href="${escapeHtml(home)}" style="color:#6b6b6b">${escapeHtml(site.replace(/^https?:\/\//, ""))}</a></p>
 </div>`,
     // Resend fetches the file itself, so it must be on a public https address (the live site).
     attachments: url.startsWith("https://") ? [{ filename: download.filename, path: url }] : undefined,

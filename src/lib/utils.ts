@@ -105,6 +105,18 @@ export function isExternalHref(href: string) {
 }
 
 /**
+ * A link from the admin to a public page. The query string makes it a fresh address: until
+ * 11 December 2026 this domain was a WordPress site that told browsers to keep its pages for
+ * 31 days, and without it the owner's browser could show that old copy instead of the page
+ * they just published. Pages ignore the parameter, and their canonical address has none.
+ */
+export function viewOnSite(href: string): string {
+  if (!href.startsWith("/")) return href;
+  const [path, hash] = href.split("#");
+  return `${path}${path!.includes("?") ? "&" : "?"}from=admin${hash ? `#${hash}` : ""}`;
+}
+
+/**
  * A link that downloads a file instead of opening it. Browsers honour the
  * `download` attribute only for files on this site; files in the media
  * library live on Supabase Storage, which sends them as a download when the

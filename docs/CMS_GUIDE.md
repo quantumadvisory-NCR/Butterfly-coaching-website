@@ -284,7 +284,7 @@ Every master class in **Settings > Master classes** has its own enquiry page, wi
 Add tracking details to the end of that link when you share it, so each enquiry records where it came from. For a post on Anup's LinkedIn profile about leadership communication:
 
 ```
-https://butterfly-coaching-website.vercel.app/enquire/?class=leaders-communication&utm_source=linkedin&utm_medium=social&utm_campaign=anup-communication-practice&utm_content=organic-anup
+https://butterflycoachingacademy.com/enquire/?class=leaders-communication&utm_source=linkedin&utm_medium=social&utm_campaign=anup-communication-practice&utm_content=organic-anup
 ```
 
 | Part | What it records | Example |

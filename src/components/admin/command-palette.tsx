@@ -5,7 +5,7 @@ import { Dialog, VisuallyHidden } from "radix-ui";
 import { type Dispatch, type SetStateAction, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { SearchHit } from "@/lib/admin/search";
 import type { Role } from "@/lib/db/schema";
-import { cn } from "@/lib/utils";
+import { cn, viewOnSite } from "@/lib/utils";
 import { CREATE, NAV, type NavItem, allowed } from "./nav";
 
 type Option = { key: string; section: string; label: string; detail?: string; href: string; icon?: NavItem["icon"]; external?: boolean };
@@ -89,7 +89,7 @@ export function CommandPalette({
       href: item.href,
       icon: item.icon,
     }));
-    const site = !q || fits(q, "view website live site open") ? [{ key: "site", section: "Website", label: "View the website", detail: "Opens in a new tab", href: "/", icon: ArrowSquareOutIcon, external: true }] : [];
+    const site = !q || fits(q, "view website live site open") ? [{ key: "site", section: "Website", label: "View the website", detail: "Opens in a new tab", href: viewOnSite("/"), icon: ArrowSquareOutIcon, external: true }] : [];
     const found = (q.length >= 2 && answer.query === q ? answer.hits : []).map((hit, i) => ({ key: `hit:${i}:${hit.href}`, section: hit.group, label: hit.title, detail: hit.detail, href: hit.href }));
     return [...(q ? found : []), ...menu.slice(0, q ? 6 : 8), ...create, ...site];
   }, [q, answer, role]);

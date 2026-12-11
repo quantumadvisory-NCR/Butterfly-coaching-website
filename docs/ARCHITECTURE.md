@@ -114,7 +114,7 @@ Supabase's local stack needs Docker. To let anyone run and test the whole applic
 
 The SQL, the queries and every screen are identical in both modes; only these three thin adapters differ. Local mode is opt-in and is ignored as soon as the Supabase variables are set. It is for development and testing, not for hosting the live site.
 
-**What this means for confidence:** the database schema, every query, the CMS and all forms are exercised by the automated tests against real PostgreSQL. The Supabase Auth and Supabase Storage adapters (`lib/auth/supabase.ts`, the Supabase branch of `lib/storage.ts`) follow Supabase's documented patterns but **have not been run against a live Supabase project**, because no credentials were available. [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) lists the checks to do once they are.
+**What this means for confidence:** the database schema, every query, the CMS and all forms are exercised by the automated tests against real PostgreSQL. The Supabase Auth and Supabase Storage adapters (`lib/auth/supabase.ts`, the Supabase branch of `lib/storage.ts`) are not covered by the automated tests, which run in local mode; they run on the live site at https://butterflycoachingacademy.com. Step 6 of [DEPLOYMENT.md](DEPLOYMENT.md) remains the check for any new deployment.
 
 ### 7. Images
 

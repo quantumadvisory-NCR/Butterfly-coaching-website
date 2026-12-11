@@ -8,7 +8,9 @@ The public website, backend and content management system for [Butterfly Coachin
 
 ## Run it now
 
-No accounts or external services are needed.
+In local mode (`BCA_LOCAL_MODE=1` in `.env.local`, as in `.env.example`) no accounts or external services are needed.
+
+> **Check `.env.local` before you run anything.** In the main working copy of this project, `.env.local` points at the LIVE site's database, sign-in and storage (it has no `BCA_LOCAL_MODE=1`, and `DATABASE_URL` is the Supabase pooler). With that file, `npm run dev`, `npm run local:start` and the `.claude/launch.json` presets act on the live site: sign-ins, uploads, content edits and test enquiries all go to production. `npm test` also connects to the live database (its database checks are read-only). For local-only work, copy `.env.dev.local` over `.env.local` first; the live file is backed up in `.local/`. Keep `RESEND_API_KEY` empty in `.env.local`: with a key, a local server on the live settings would email real visitors and the team, with `localhost` links.
 
 ```bash
 npm install
@@ -18,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The first run starts an embedded PostgreSQL server, creates the tables and loads the launch content.
+Open http://localhost:3000. In local mode the first run starts an embedded PostgreSQL server, creates the tables and loads the launch content.
 
 To use the admin, open http://localhost:3000/admin/ and create the owner account. The setup token is the `ADMIN_SETUP_TOKEN` value in `.env.local`. See [docs/ADMIN_SETUP.md](docs/ADMIN_SETUP.md).
 
@@ -32,8 +34,9 @@ Stop the server with Ctrl+C so the local database shuts down cleanly. If it was 
 |---|---|
 | Public website, admin, database, forms, lead inbox | Built and tested end to end |
 | Local development mode (embedded database, local sign-in, disk uploads) | Working |
-| **Supabase** (production database, sign-in, storage) | Code complete. **Not yet run against a live project**: no credentials were available. Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), which includes the checks to confirm it |
-| **Enquiry notification email** (Resend) | Code complete, not configured. Enquiries are saved to the inbox regardless |
+| **Domain** | Live at https://butterflycoachingacademy.com since 11 December 2026 (DNS at GoDaddy); `www.butterflycoachingacademy.com` redirects to it. The old https://butterfly-coaching-website.vercel.app address still serves the site for now. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), step 9 |
+| **Supabase** (production database, sign-in, storage) | Live in production (Supabase `ap-south-1`, Vercel functions `bom1`) |
+| **Email** (Resend) | Live since 11 December 2026, from `guide@butterflycoachingacademy.com`: each visitor who asks for the programme guide gets the PDF (attached, plus a download link), and the team gets a notice for every guide request and enquiry. Enquiries are saved to the inbox regardless. See [docs/EMAIL_SETUP.md](docs/EMAIL_SETUP.md) |
 | **Booking link**, **analytics**, **social links** | Empty settings, ready for the owner to fill in |
 
 ## Documentation
@@ -43,6 +46,7 @@ Stop the server with Ctrl+C so the local database shuts down cleanly. If it was 
 | [docs/CMS_GUIDE.md](docs/CMS_GUIDE.md) | Edit the website day to day |
 | [docs/ADMIN_SETUP.md](docs/ADMIN_SETUP.md) | Create the first administrator and manage the team |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Put the site live on Supabase and Vercel |
+| [docs/EMAIL_SETUP.md](docs/EMAIL_SETUP.md) | Set up or check the emails the site sends (Resend) |
 | [docs/CONTENT_APPROVAL_CHECKLIST.md](docs/CONTENT_APPROVAL_CHECKLIST.md) | See what the owner must confirm before launch |
 | [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) | Go live safely |
 | [docs/RESPONSIVE_QA_REPORT.md](docs/RESPONSIVE_QA_REPORT.md) | See what was tested, at which screen sizes, and the results |
@@ -77,6 +81,8 @@ Stop the server with Ctrl+C so the local database shuts down cleanly. If it was 
 | `npm run lighthouse` | Lighthouse scores for five representative pages on a running site (needs Google Chrome) |
 
 `npm run test:e2e` builds the site, runs it on port 3100 against a separate `bca_e2e` database, and saves full-page screenshots of every page at every tested screen size to `test-results/screens/`.
+
+`npm run dev`, `local:build`, `local:start` and `npm test` start the local database only when `.env.local` has `BCA_LOCAL_MODE=1`. Otherwise they use `DATABASE_URL` as it is, which may be the live site (see [Run it now](#run-it-now)).
 
 ## Seed and migration instructions
 

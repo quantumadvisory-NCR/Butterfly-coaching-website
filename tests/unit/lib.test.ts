@@ -7,7 +7,8 @@ import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { sanitisePlainText, sanitiseRichText } from "@/lib/sanitise";
 import { firstParam, pageCount, pageNumber } from "@/lib/search-params";
 import { DEFAULT_SETTINGS, DEFAULT_THEME, openMasterClasses, parseSettingsGroup, resolveHref, telHref, whatsappHref } from "@/lib/settings";
-import { brochureFile, downloadHref, formatHours, isReservedPath, normalisePath, readingMinutes, slugify, truncate, youtubeId } from "@/lib/utils";
+import { brochureFile, downloadHref, formatHours, isReservedPath, normalisePath, readingMinutes, slugify, truncate, viewOnSite, youtubeId } from "@/lib/utils";
+import { mailboxKey } from "@/lib/security";
 import { isPlayableVideo, videoFileUrl } from "@/lib/video";
 import { UPLOAD_LIMITS, formatBytes, uploadKindFor } from "@/lib/media-kinds";
 import { sniff } from "@/lib/admin/media-store";
@@ -319,5 +320,24 @@ describe("media uploads", () => {
     expect(preflight(file("clip.mov", "video/quicktime"))).toMatch(/QuickTime/);
     expect(preflight(file("logo.svg", "image/svg+xml"))).toMatch(/not supported/);
     expect(preflight(file("big.pdf", "application/pdf", UPLOAD_LIMITS.file + 1))).toMatch(/larger than 25 MB/);
+  });
+});
+
+describe("limits on mail to one inbox (11 December 2026)", () => {
+  it("treats +tags, letter case and Gmail dots as the same inbox", () => {
+    expect(mailboxKey("Asha.Rao+guide@Gmail.com")).toBe("asharao@gmail.com");
+    expect(mailboxKey("a.s.h.a.rao@googlemail.com")).toBe("asharao@gmail.com");
+    expect(mailboxKey("asha.rao+x@company.in")).toBe("asha.rao@company.in");
+    expect(mailboxKey(" Person@Example.com ")).toBe("person@example.com");
+  });
+});
+
+describe("admin links to public pages", () => {
+  it("add ?from=admin so a browser's old cached copy is not shown, keeping queries and anchors", () => {
+    expect(viewOnSite("/")).toBe("/?from=admin");
+    expect(viewOnSite("/about-us/")).toBe("/about-us/?from=admin");
+    expect(viewOnSite("/blog/?page=2")).toBe("/blog/?page=2&from=admin");
+    expect(viewOnSite("/about-us/#team")).toBe("/about-us/?from=admin#team");
+    expect(viewOnSite("https://example.com/")).toBe("https://example.com/");
   });
 });

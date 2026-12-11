@@ -18,6 +18,27 @@ export async function clientKey(): Promise<string> {
 }
 
 /**
+ * One key per real inbox, for limits on mail we send to an address: name+anything@ is the same
+ * inbox as name@ at most providers, and Gmail ignores dots in the name. Merging too much is
+ * harmless here (two people sharing a key only share a small daily allowance).
+ */
+export function mailboxKey(email: string): string {
+  const address = email.trim().toLowerCase();
+  const at = address.lastIndexOf("@");
+  if (at < 1) return address;
+  let local = address.slice(0, at).split("+")[0]!;
+  let domain = address.slice(at + 1);
+  if (domain === "googlemail.com") domain = "gmail.com";
+  if (domain === "gmail.com") local = local.replace(/\./g, "");
+  return `${local}@${domain}`;
+}
+
+/** A salted hash of any value (such as an email address) for use as a rate-limit key, so the value itself is never stored. */
+export function privateKey(value: string): string {
+  return createHash("sha256").update(`${sessionSecret()}:${value}`).digest("hex").slice(0, 32);
+}
+
+/**
  * Fixed-window rate limit backed by Postgres, so it works across serverless
  * instances without another service. Returns false when the limit is exceeded.
  */

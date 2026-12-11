@@ -4,14 +4,14 @@ How to take the site from this folder to a live website: Supabase for the databa
 
 Allow about an hour for the first deployment.
 
-> **Status of the Supabase integration.** The database schema, every query and the whole CMS are tested against real PostgreSQL. The Supabase-specific pieces (Supabase Auth sign-in and Supabase Storage uploads) follow Supabase's documented patterns but have **not yet been run against a live Supabase project**, because no credentials were available during the build. Step 6 below is the check that confirms them. Do not skip it.
+> **Status of the Supabase integration.** The database schema, every query and the whole CMS are tested against real PostgreSQL. The Supabase-specific pieces (Supabase Auth sign-in and Supabase Storage uploads) run on the live site at https://butterflycoachingacademy.com (Supabase `ap-south-1`, Vercel functions `bom1`). Step 6 below remains the check for any new deployment. Do not skip it.
 
 ## What you need
 
 - A [Supabase](https://supabase.com) account (the free tier is enough to start).
 - A [Vercel](https://vercel.com) account, or another host that runs Node.js 22 or later.
 - The domain's DNS settings.
-- Optional: a [Resend](https://resend.com) account for enquiry notification emails.
+- A [Resend](https://resend.com) account for email (live on this site since 11 December 2026): enquiry notices to the team and the programme guide sent to each visitor who asks. The site still works without it.
 
 ## 1. Create the Supabase project
 
@@ -33,7 +33,8 @@ The `service_role` key and the connection string are secrets. They must never ap
 Copy `.env.example` to `.env.local` and fill it in:
 
 ```bash
-NEXT_PUBLIC_SITE_URL=https://www.your-domain.com
+# No www and no trailing slash. On a development machine keep http://localhost:3000
+NEXT_PUBLIC_SITE_URL=https://butterflycoachingacademy.com
 
 # Remove BCA_LOCAL_MODE (or set it to 0) for production
 NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxx.supabase.co
@@ -89,6 +90,7 @@ After seeding a site that is already running, save any setting in the admin (or 
 3. Deploy.
 4. Under **Settings > Domains**, add your domain and follow the DNS instructions.
 5. Set `NEXT_PUBLIC_SITE_URL` to the final `https://` address and redeploy.
+6. Once the custom domain works, redirect the `vercel.app` address to it (308, path kept) so links and search engines use one address. On this site that is planned for after 11 January 2027 (see step 9).
 
 **Uploads.** Vercel serverless functions accept request bodies up to about 4.5 MB, so the admin sends files straight from the browser to Supabase Storage with a one-time signed address, then the server checks each file's real contents before adding it to the media library (images are re-encoded, PDFs and videos must really be PDF, MP4 or WebM). Limits: images 20 MB, PDFs 25 MB, videos 50 MB. Migration `0006_media_videos.sql` lets the `media` bucket take MP4 and WebM files up to 50 MB; run `npm run db:migrate` against the live database after deploying it.
 
@@ -124,7 +126,7 @@ Run it behind HTTPS with the same environment variables. The site listens on por
 
 ## 6. Create the owner account and verify Supabase
 
-1. Open `https://www.your-domain.com/admin/`. You are taken to **Create the owner account**.
+1. Open `https://butterflycoachingacademy.com/admin/`. You are taken to **Create the owner account**.
 2. Enter the `ADMIN_SETUP_TOKEN`, your name, email and a strong password. See [ADMIN_SETUP.md](ADMIN_SETUP.md).
 
 Then confirm the Supabase-specific pieces, since these could not be tested during the build:
@@ -140,9 +142,9 @@ Then confirm the Supabase-specific pieces, since these could not be tested durin
 
 If any of these fail, the adapters to look at are `src/lib/auth/supabase.ts` and `src/lib/storage.ts`.
 
-## 7. Enquiry notification emails (optional)
+## 7. Email: enquiry notices and the programme guide (Resend, live)
 
-Without this, enquiries are still saved and shown in the admin inbox; no email is sent, and the dashboard says so.
+On this site email has been live since 11 December 2026: the domain is verified in Resend and the variables below are set in Vercel Production. Without them, enquiries are still saved and shown in the admin inbox; no email is sent, and the dashboard says so.
 
 The same settings also email each visitor who asks for the programme guide their own copy (PDF attached). Step-by-step for the owner: [EMAIL_SETUP.md](EMAIL_SETUP.md).
 
@@ -152,7 +154,7 @@ The same settings also email each visitor who asks for the programme guide their
 
 ```bash
 RESEND_API_KEY=re_...
-EMAIL_FROM="BCA Website <website@your-domain.com>"
+EMAIL_FROM="Butterfly Coaching Academy <guide@butterflycoachingacademy.com>"
 ENQUIRY_NOTIFY_TO=contact@butterflycoachingacademy.com
 ```
 
@@ -170,9 +172,21 @@ In **Settings**:
 
 If you add an embed or script from a new provider later, its domain must be added to the Content Security Policy in `next.config.ts`.
 
-## 9. Before you switch the domain
+## 9. Domain switch (done 11 December 2026)
 
-Work through [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) and [CONTENT_APPROVAL_CHECKLIST.md](CONTENT_APPROVAL_CHECKLIST.md).
+Before a switch, work through [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) and [CONTENT_APPROVAL_CHECKLIST.md](CONTENT_APPROVAL_CHECKLIST.md).
+
+The site moved to https://butterflycoachingacademy.com on 11 December 2026. What is in place:
+
+- **DNS at GoDaddy:** `A @ 76.76.21.21` and `CNAME www cname.vercel-dns.com`.
+- **One address:** `www.butterflycoachingacademy.com` redirects to `https://butterflycoachingacademy.com` with the path kept (`next.config.ts`). `NEXT_PUBLIC_SITE_URL` in Vercel Production is `https://butterflycoachingacademy.com`.
+- **Company email stays on GoDaddy.** Never change the MX (`secureserver`), SPF (`include:secureserver.net`), DKIM (`secureserver1`, `secureserver2`) or DMARC (`p=reject`) records.
+- **Resend** sends the site's emails, with its records on `send`, `rsend` and `resend._domainkey` ([EMAIL_SETUP.md](EMAIL_SETUP.md)).
+- **Supabase Auth > URL Configuration** is set to the new domain.
+- **Admins sign in again** on the new address: sign-in cookies belong to one address, so a session on the `vercel.app` address does not carry over.
+- **The old address** https://butterfly-coaching-website.vercel.app still serves the site. The plan is to redirect it to https://butterflycoachingacademy.com after 11 January 2027, once old browser caches have expired.
+
+**Old browser caches.** Until 11 December the domain served the owner's old WordPress site, which told browsers to keep its pages for 31 days (`Cache-Control: max-age=2678400`). Anyone who visited it may see the old site from their own browser cache until 11 January 2027 at the latest. One reload fixes it (F5, Ctrl+F5 or Cmd+Shift+R; pull down to refresh on a phone), or clear "cached images and files" for the site. To see what a new visitor sees, use a private window. The new site also sends `Clear-Site-Data` on the old WordPress paths (`/wp-content`, `/wp-includes`, `/wp-json`, `/wp-admin`), so when a stale old page asks for one of its files, the browser is told to drop the old cache. Old WordPress image addresses that were carried over redirect to the new files.
 
 ## Maintenance
 

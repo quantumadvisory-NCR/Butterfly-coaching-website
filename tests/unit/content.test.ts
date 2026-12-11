@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { FAQS, NAVIGATION, PAGES, POST_IMAGES, PROGRAMMES, REDIRECTS, TESTIMONIALS } from "@seed/content";
 import { DOCUMENTS, MEDIA } from "@seed/media";
+import { legacyImage } from "@/lib/legacy-wordpress";
 import { DEFAULT_SETTINGS, SETTINGS_GROUPS } from "@/lib/settings";
 import { hrefSchema, objectSchema } from "@/lib/blocks/fields";
 import { BLOCKS, defaultBlockData, getBlock, mediaIdsInSections, validateBlockData } from "@/lib/blocks/registry";
@@ -171,6 +172,18 @@ describe("seed content", () => {
     // The homepage carousel has room for every story.
     const stories = PAGES.find((p) => p.path === "/")!.sections.find((s) => s.type === "testimonials")!;
     expect(Number(stories.data.limit)).toBeGreaterThanOrEqual(TESTIMONIALS.length);
+  });
+
+  it("redirects every old WordPress image that was carried over to its new file", () => {
+    for (const item of MEDIA.filter((m) => m.sourceUrl)) {
+      const old = new URL(item.sourceUrl!).pathname;
+      // footer-logo.svg became three files; it goes to the unmodified logo.
+      const expected = old.endsWith("/footer-logo.svg") ? "/images/brand/bca-logo-on-dark.svg" : item.url;
+      expect(legacyImage(old), old).toBe(expected);
+      expect(existsSync(`public${expected}`), expected).toBe(true);
+    }
+    expect(legacyImage("/wp-content/uploads/2026/02/AnupNew-1024x768.png")).toBe("/images/people/anup-mittal.webp");
+    expect(legacyImage("/wp-content/uploads/2026/02/unknown.png")).toBeNull();
   });
 
   it("keeps testimonial extracts word for word", () => {

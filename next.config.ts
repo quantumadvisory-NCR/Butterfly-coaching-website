@@ -30,7 +30,9 @@ const csp = [
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  // The site only (11 December 2026): includeSubDomains would also force https on GoDaddy's mail
+  // addresses under this domain (such as the email. webmail shortcut), which have no certificate.
+  { key: "Strict-Transport-Security", value: "max-age=63072000" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -67,6 +69,9 @@ const nextConfig: NextConfig = {
         destination: "https://butterflycoachingacademy.com/:path",
         permanent: true,
       },
+      // The old WordPress admin (the old site redirected /admin there, and browsers kept that redirect for
+      // 31 days): send the owner to this site's admin. Only the exact address, so scanners stay on a 404.
+      { source: "/wp-admin/", destination: "/admin/", permanent: false },
       { source: "/images/brand/bca-logo-on-light.svg", destination: "/images/brand/bca-logo-mid-gray.svg", permanent: true },
       { source: "/images/brand/bca-mark.svg", destination: "/images/brand/bca-mark-mid-gray.svg", permanent: true },
       // The old WordPress site's tag, category and author archives (in its sitemap), for when the
@@ -78,9 +83,22 @@ const nextConfig: NextConfig = {
       { source: "/author/:name/:rest*", destination: "/blog/", permanent: true },
     ];
   },
+  // The old WordPress sitemap address, still known to search engines: the same sitemap as /sitemap.xml.
+  async rewrites() {
+    return [{ source: "/wp-sitemap.xml", destination: "/sitemap.xml" }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Until 11 December 2026 this domain was a WordPress site that told browsers to keep its pages for
+      // 31 days, so a returning visitor can still be shown an old page. Only such a page asks for these
+      // WordPress paths (nothing on this site links to them), so answering them with Clear-Site-Data makes
+      // the browser drop the old copies and the next click shows this site. "cache" only: never cookies or
+      // storage, which would sign people out. Can go after 11 January 2027, when the old copies have expired.
+      {
+        source: "/:dir(wp-content|wp-includes|wp-json|wp-admin)/:path*",
+        headers: [{ key: "Clear-Site-Data", value: '"cache"' }],
+      },
       {
         source: "/admin/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],

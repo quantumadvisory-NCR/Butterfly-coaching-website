@@ -1,5 +1,10 @@
 # Email setup: send the programme guide to every visitor who asks
 
+**Status: live since 11 December 2026.** The domain is verified in Resend (records on
+`send`, `rsend` and `resend._domainkey` at GoDaddy), and `RESEND_API_KEY` and
+`EMAIL_FROM` are set in Vercel Production. The steps below are done; keep them for
+reference or to set email up again.
+
 When someone types their email into **Get the programme guide**, the website
 already does three things:
 
@@ -23,8 +28,10 @@ than about 100 requests a day.
   domain is managed, such as GoDaddy, Hostinger, Namecheap or Cloudflare.
 - Access to the Vercel project `butterfly-coaching-website`.
 
-The website can stay on its `vercel.app` address. Only the address the emails
-come from uses your domain. A Gmail address cannot be used as the sender.
+The website is at <https://butterflycoachingacademy.com> and the emails come from
+`guide@butterflycoachingacademy.com` (both live since 11 December 2026).
+`NEXT_PUBLIC_SITE_URL` sets every link in the emails, so in Vercel Production it is
+`https://butterflycoachingacademy.com`. A Gmail address cannot be used as the sender.
 
 ## Steps
 
@@ -55,7 +62,7 @@ come from uses your domain. A Gmail address cannot be used as the sender.
 7. **Redeploy.** In Vercel, open **Deployments**, then the menu (**⋯**) on the
    latest one, then **Redeploy**. New settings only apply to a new deployment.
 8. **Test it.** On the live site, enter your own email in **Get the programme
-   guide**. Within a minute you should have:
+   guide** (one that has not asked for it twice already today). Within a minute you should have:
    - the guide email, with the PDF attached and the download button;
    - the academy's notice.
 
@@ -70,7 +77,14 @@ come from uses your domain. A Gmail address cannot be used as the sender.
   Settings > Contact details**, so it reaches the academy's normal inbox.
 - To change the PDF that is sent, upload a new one in **Admin > Media** and choose it in
   **Admin > Settings > Downloads**. The download and the email both use it.
-- The form accepts up to 5 requests in 15 minutes from the same connection. This stops
-  someone using it to flood an inbox.
+- The form accepts up to 5 requests in 15 minutes from the same connection. On top of that,
+  each inbox is sent the guide by email at most twice a day (name+anything@ and, for Gmail,
+  dotted versions of a name count as the same inbox), and the site sends at most 200 guide
+  emails a day in all. A request over a limit is still saved, the PDF still downloads and the
+  team is still told; only the guide email is skipped, and the enquiry does not say it was
+  emailed. The daily counts start again at 05:30 India time.
 - If an email fails (for example, the key was deleted), the request is still saved and the
   download still works. The admin enquiry shows the notice status.
+- For developers: keep `RESEND_API_KEY` empty in `.env.local`. A local server with a key
+  would email real visitors and the team, with `localhost` links. `.env.example` explains
+  how to test email safely.

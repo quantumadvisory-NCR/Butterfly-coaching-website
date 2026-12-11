@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
-import { supabaseUrl } from "@/lib/env";
+import { AUTH_COOKIE_OPTIONS, supabaseUrl } from "@/lib/env";
 
 /**
  * Keeps the Supabase Auth session fresh on admin requests. Server Components
@@ -17,6 +17,7 @@ export async function proxy(request: NextRequest) {
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, anon, {
+    cookieOptions: AUTH_COOKIE_OPTIONS,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookies) => {

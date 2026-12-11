@@ -36,6 +36,18 @@ export function supabaseUrl(): string | null {
   }
 }
 
+/**
+ * Attributes for Supabase's sign-in cookies. Only the server reads them (there is no browser-side
+ * Supabase client), so page scripts never need them: HttpOnly, and Secure outside development.
+ * Shared by src/lib/auth/supabase.ts and src/proxy.ts so a session refresh keeps the same attributes.
+ */
+export const AUTH_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+};
+
 export function databaseUrl(): string | null {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
   if (process.env.BCA_LOCAL_MODE === "1") return LOCAL_DATABASE_URL;

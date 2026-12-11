@@ -166,6 +166,19 @@ async function main() {
       "DATABASE_URL is not set. Add your Supabase connection string to .env.local, or set BCA_LOCAL_MODE=1 for the built-in local database.",
     );
     process.exit(1);
+  } else {
+    // Not local mode: whatever runs next reads and writes the real database behind DATABASE_URL
+    // (in this project's main folder, the live site). Say so plainly before anything happens.
+    let host = "the database in DATABASE_URL";
+    try {
+      host = new URL(process.env.DATABASE_URL).hostname;
+    } catch {
+      // Not a URL: keep the generic wording.
+    }
+    console.warn(
+      `\n  !! Not local mode: this uses the REAL database at ${host} (in this folder, the LIVE site).` +
+        "\n     Sign-ins, uploads, saved content and form entries are real. For local-only work, copy .env.dev.local over .env.local.\n",
+    );
   }
 
   const shutdown = async (code: number) => {

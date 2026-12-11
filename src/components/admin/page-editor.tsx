@@ -25,7 +25,7 @@ import {
 } from "@/app/admin/actions/content";
 import type { MediaView } from "@/app/admin/actions/operations";
 import { BLOCKS, type BlockType, defaultBlockData, getBlock } from "@/lib/blocks/registry";
-import { cn, formatDateTime } from "@/lib/utils";
+import { cn, formatDateTime, viewOnSite } from "@/lib/utils";
 import { ConfirmButton } from "./confirm-button";
 import { FieldRenderer, type RefOptions } from "./field-renderer";
 import { MediaLibraryProvider, MediaPicker } from "./media-picker";
@@ -481,7 +481,7 @@ export function PageEditor({ id, initial, meta, revisions, refOptions, media, ca
             Preview
           </button>
           {livePath && (
-            <a href={livePath} target="_blank" rel="noopener noreferrer" className="btn btn-quiet btn-sm max-sm:hidden">
+            <a href={viewOnSite(livePath)} target="_blank" rel="noopener noreferrer" className="btn btn-quiet btn-sm max-sm:hidden">
               View live<span className="sr-only"> (opens in a new tab)</span>
             </a>
           )}

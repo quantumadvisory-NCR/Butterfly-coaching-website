@@ -12,11 +12,11 @@ A new site has no accounts. The first one is created through a one-time setup sc
    node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
    ```
 
-2. **Open** `https://your-site/admin/`. Because there are no accounts yet, you are taken to **Create the owner account**.
+2. **Open** `https://butterflycoachingacademy.com/admin/` (on a development machine, `http://localhost:3000/admin/`). Because there are no accounts yet, you are taken to **Create the owner account**.
 3. **Enter** the setup token, your name, your email and a password of at least 12 characters with a letter and a number.
 4. You are signed in as the **Owner**.
 
-After this, the setup screen is closed permanently. It only ever works while the site has zero accounts. You can now remove `ADMIN_SETUP_TOKEN` from the environment if you wish.
+After this, the setup screen is closed permanently. It only ever works while the site has zero accounts. You can now remove `ADMIN_SETUP_TOKEN` from the environment if you wish. The live site already has its owner account, so the token can be removed from Vercel.
 
 ## Roles
 
@@ -41,7 +41,9 @@ Permissions are enforced on the server for every screen and every action. Hiding
 
 - **Someone else's:** Users > **Reset password** next to their name. Set a new temporary password and share it securely.
 - **Your own:** your name (bottom of the menu) > **Change password**.
-- **You are the only owner and are locked out:** open your Supabase project, go to **Authentication > Users**, find your account and choose **Send password recovery** or set a new password there. In local development mode, run `npm run db:reset` to start again (this clears all content) or delete the row from `local_credentials`.
+- **You are the only owner and are locked out:** the site has no page that accepts Supabase's password-recovery link, so **Send password recovery** in the Supabase dashboard does not get you back in. The reliable way back is a second **Owner** account: it can reset your password from **Users > Reset password**. Only owners can reset passwords; an Administrator cannot. Without a second owner, a developer can set a new password with the Supabase service-role key, calling `supabase.auth.admin.updateUserById(<user id>, { password })` from a one-off script (the same call the admin's own reset uses), or in the Supabase dashboard if it offers a way to set a password directly. In local development mode, delete your row from `profiles` (its `local_credentials` row goes with it; other records only lose the link to you). If it was the only account, `/admin/setup/` opens again and you can create the owner with `ADMIN_SETUP_TOKEN`. `npm run db:reset` does not help: it clears content and keeps accounts.
+
+**Keep a second Owner account** so that one owner can always reset the other: a trusted colleague, or a second account of your own on a different email address. Add it under **Users > Add a team member** with the role **Owner**.
 
 There is no "forgot password" email on the sign-in screen. For a small team, owner-led resets are simpler and remove one route for attack.
 

@@ -10,10 +10,13 @@ next-env.d.ts
 # local development database, uploads and scratch files
 /.local/
 
-# env files (never commit secrets)
-.env
-.env.local
-.env.*.local
+# env files (never commit secrets): every .env file except the documented example
+.env*
+!.env.example
+
+# Claude Code's personal settings for this machine
+.claude/settings.local.json
+.claude/worktrees/
 
 # testing
 /test-results/

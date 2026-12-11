@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Status of every requirement in the brief. Last updated 10 October 2026.
+Status of every requirement in the brief. Last updated 10 October 2026; Supabase and email statuses updated 11 December 2026.
 
 Key: **Done** = built and verified. **Done, unverified** = built, but could not be exercised without external accounts. **Owner** = needs a decision or input from the business.
 
@@ -77,8 +77,8 @@ Key: **Done** = built and verified. **Done, unverified** = built, but could not 
 | **Navigation** with dropdowns; **Redirects** | Done | |
 | **Users** management | Done | Tested |
 | Responsive admin: drawer, single-column forms, stacked tables, fitted dialogs | Done | Tested at 390, 768 and 1366 |
-| Supabase Auth adapter | Done, unverified | Needs a Supabase project |
-| Supabase Storage adapter | Done, unverified | Needs a Supabase project |
+| Supabase Auth adapter | Done | Live on Supabase |
+| Supabase Storage adapter | Done | Live on Supabase |
 
 ## Phase 6: Public website
 
@@ -116,7 +116,7 @@ Key: **Done** = built and verified. **Done, unverified** = built, but could not 
 | Resource downloads | Done | Block and admin ready; no genuine downloads exist yet (Owner) |
 | Conversion tracking for forms, WhatsApp, phone, CTAs, downloads | Done | Fires only with an ID configured and consent given |
 | Consent banner | Done | |
-| Notification email (Resend) | Done, unverified | Needs an API key |
+| Notification email (Resend) | Done | Live via Resend (domain verified 11 December 2026); also emails the programme guide to each visitor who asks |
 | Analytics delivery | Done, unverified | Needs an analytics ID |
 
 ## Phase 8 and 9: Responsive refinement and QA
@@ -167,6 +167,6 @@ See [RESPONSIVE_QA_REPORT.md](RESPONSIVE_QA_REPORT.md) for the measured results.
 ## Outstanding
 
 1. Owner approvals in [CONTENT_APPROVAL_CHECKLIST.md](CONTENT_APPROVAL_CHECKLIST.md).
-2. Supabase project, then the verification steps in [DEPLOYMENT.md](DEPLOYMENT.md) step 6.
-3. Optional services: Resend, booking link, analytics.
+2. Supabase project, then the verification steps in [DEPLOYMENT.md](DEPLOYMENT.md) step 6: done, the site runs on Supabase in production.
+3. Optional services: Resend done (live since 11 December 2026); booking link and analytics still empty.
 4. Checks on real devices and the live network.

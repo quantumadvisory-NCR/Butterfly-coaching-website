@@ -50,7 +50,10 @@ test.describe("enquiry forms", () => {
     expect(row!.name).toBe("Asha Rao");
     expect(row!.source_path).toBe("/contact-us/");
     expect(row!.status).toBe("new");
-    expect(row!.notification_status).toBe("skipped");
+    // The team notice goes out after the reply (11 December 2026), so its status is recorded a moment later.
+    await expect
+      .poll(async () => (await sql`select notification_status from enquiries where email = ${email}`)[0]?.notification_status)
+      .toBe("skipped");
 
     // Visible to staff, who can update the status and add a note.
     await page.goto("/admin/enquiries/");

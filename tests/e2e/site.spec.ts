@@ -80,6 +80,46 @@ test.describe("search engines", () => {
     expect((await request.get("/unleash-the-power-of-the-butterfly-effect-in-coaching/")).status()).toBe(200);
   });
 
+  test("old WordPress files: images carried over redirect, and every answer clears a stale cached copy of the old site", async ({ request }) => {
+    const clears = (response: { headers(): Record<string, string> }) => expect(response.headers()["clear-site-data"]).toBe('"cache"');
+    // An image that was carried over, by its own name and as a resized copy.
+    for (const from of ["/wp-content/uploads/2026/02/Cecillia11.png", "/wp-content/uploads/2026/02/Cecillia11-300x300.png"]) {
+      const image = await request.get(from, { maxRedirects: 0 });
+      expect(image.status(), from).toBe(308);
+      expect(image.headers().location, from).toBe("/images/people/cecilla-fretias.webp");
+      clears(image);
+    }
+    // One that was not, and the old site's scripts and API: gone, but still clearing the cache.
+    for (const from of ["/wp-content/uploads/2026/02/not-carried-over.png", "/wp-includes/js/jquery/jquery.min.js", "/wp-json/wp/v2/pages/11/"]) {
+      const gone = await request.get(from, { maxRedirects: 0 });
+      expect(gone.status(), from).toBe(404);
+      clears(gone);
+    }
+    // A person following an old file link gets a page with a way into the site.
+    const page404 = await request.get("/wp-content/uploads/2025/06/old-brochure.pdf", { headers: { accept: "text/html" } });
+    expect(page404.status()).toBe(404);
+    expect(page404.headers()["content-type"]).toContain("text/html");
+    expect(await page404.text()).toContain("This file is no longer here");
+    // The old contact form on a cached page is told to reload instead of spinning for ever (the route stores nothing).
+    const feedback = await request.post("/wp-json/contact-form-7/v1/contact-forms/1648/feedback/", {
+      multipart: { "your-name": "Old Page", "your-email": "old@e2e.test", _wpcf7_unit_tag: "wpcf7-f1648-p1-o1" },
+    });
+    expect(feedback.status()).toBe(200);
+    clears(feedback);
+    const body = await feedback.json();
+    expect(body).toMatchObject({ status: "mail_failed", into: "#wpcf7-f1648-p1-o1" });
+    expect(body.message).toContain("Please reload the page");
+    // The old admin address leads to this site's admin; the old sitemap address serves the sitemap.
+    const admin = await request.get("/wp-admin/", { maxRedirects: 0 });
+    expect(admin.status()).toBe(307);
+    expect(admin.headers().location).toContain("/admin/");
+    const sitemap = await request.get("/wp-sitemap.xml");
+    expect(sitemap.status()).toBe(200);
+    expect(await sitemap.text()).toContain("<urlset");
+    // Pages of this site never clear the cache.
+    expect((await request.get("/")).headers()["clear-site-data"]).toBeUndefined();
+  });
+
   test("blog pages that are not whole numbers point search engines at the first page", async ({ request }) => {
     for (const path of ["/blog/?page=1.5", "/blog/?page=abc", "/blog/tag/growth/?page=2.5"]) {
       const html = await (await request.get(path)).text();
@@ -104,6 +144,8 @@ test.describe("security", () => {
     expect(headers["x-content-type-options"]).toBe("nosniff");
     expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
     expect(headers["strict-transport-security"]).toContain("max-age=");
+    // The site only: GoDaddy's mail addresses under this domain have no certificate (11 December 2026).
+    expect(headers["strict-transport-security"]).not.toContain("includeSubDomains");
     expect(headers["x-powered-by"]).toBeUndefined();
   });
 

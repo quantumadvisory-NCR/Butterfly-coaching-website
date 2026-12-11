@@ -8,7 +8,7 @@ import { logoutAction } from "@/app/admin/actions/auth";
 import { AdminLink as Link } from "@/components/admin/admin-link";
 import { Butterfly } from "@/components/ui/effects";
 import type { Role } from "@/lib/db/schema";
-import { cn } from "@/lib/utils";
+import { cn, viewOnSite } from "@/lib/utils";
 import { CommandPalette } from "./command-palette";
 import { NAV, activeItem, allowed } from "./nav";
 import { preloadRichTextWhenIdle } from "./rich-text-loader";
@@ -261,7 +261,7 @@ function Shell({
         <div className="flex-1">
           <NavList role={user.role} newEnquiries={live.count} />
         </div>
-        <a href="/" target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-white/70 hover:bg-white/[0.05] hover:text-white">
+        <a href={viewOnSite("/")} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-white/70 hover:bg-white/[0.05] hover:text-white">
           <ArrowSquareOutIcon className="size-5 shrink-0" />
           View website<span className="sr-only"> (opens in a new tab)</span>
         </a>
@@ -301,7 +301,7 @@ function Shell({
                   <div className="flex-1">
                     <NavList role={user.role} newEnquiries={live.count} onNavigate={() => setOpen(false)} />
                   </div>
-                  <a href="/" target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-white/70 hover:bg-white/[0.05] hover:text-white">
+                  <a href={viewOnSite("/")} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-white/70 hover:bg-white/[0.05] hover:text-white">
                     <ArrowSquareOutIcon className="size-5 shrink-0" />
                     View website<span className="sr-only"> (opens in a new tab)</span>
                   </a>
