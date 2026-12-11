@@ -4,7 +4,8 @@ import { CircleNotchIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useActionState, useEffect, useId, useRef, useState } from "react";
-import { getFormToken, submitEnquiry } from "@/app/actions/forms";
+import { submitEnquiry } from "@/app/actions/forms";
+import { useFormToken } from "@/components/site/use-form-token";
 import { readUtm, readUtmFromUrl, track } from "@/lib/analytics";
 import { ENQUIRY_LABELS, IDLE, TEAM_SIZES } from "@/lib/validation/form-constants";
 import { cn } from "@/lib/utils";
@@ -70,21 +71,12 @@ function EnquiryFormInner({ type: baseType, programmes, defaultProgrammeId, clas
   const type = (intent && INTENTS.has(intent) ? intent : baseType) as EnquiryType;
 
   const [state, action, pending] = useActionState(submitEnquiry, IDLE);
-  const [token, setToken] = useState("");
-  const tokenRequested = useRef(false);
+  // The server wants the token at least 2 seconds old on this form (see submitEnquiry).
   const formRef = useRef<HTMLFormElement>(null);
+  const form = useFormToken(2, formRef);
+  const sending = pending || form.waiting;
   const errors = state.errors ?? {};
   const v = state.values ?? {};
-
-  const requestToken = () => {
-    if (tokenRequested.current) return;
-    tokenRequested.current = true;
-    getFormToken()
-      .then(setToken)
-      .catch(() => {
-        tokenRequested.current = false;
-      });
-  };
 
   // After a failed submission, move focus to the first field with a problem.
   useEffect(() => {
@@ -113,14 +105,16 @@ function EnquiryFormInner({ type: baseType, programmes, defaultProgrammeId, clas
     <form
       ref={formRef}
       action={action}
-      onFocus={requestToken}
-      onPointerDown={requestToken}
-      onSubmit={() => track("form_submit", { form_type: type, page_path: pathname })}
+      onFocus={form.request}
+      onPointerDown={form.request}
+      onSubmit={(event) => {
+        if (form.onSubmit(event)) track("form_submit", { form_type: type, page_path: pathname });
+      }}
       noValidate
       className="grid gap-5"
     >
       <input type="hidden" name="type" value={type} />
-      <input type="hidden" name="token" value={token} />
+      <input type="hidden" name="token" value={form.token} />
       <input type="hidden" name="sourcePath" value={pathname} />
       <UtmFields />
       {/* Honeypot. Hidden from people and assistive technology; bots tend to fill it. */}
@@ -310,9 +304,9 @@ function EnquiryFormInner({ type: baseType, programmes, defaultProgrammeId, clas
       </label>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <button type="submit" disabled={pending} className={cn("btn btn-primary sm:min-w-44", pending && "cursor-progress")}>
-          {pending && <CircleNotchIcon aria-hidden className="size-5 animate-spin" />}
-          {pending ? "Sending" : (submitLabel ?? (type === "discovery_call" ? "Request my call" : "Send enquiry"))}
+        <button type="submit" disabled={sending} className={cn("btn btn-primary sm:min-w-44", sending && "cursor-progress")}>
+          {sending && <CircleNotchIcon aria-hidden className="size-5 animate-spin" />}
+          {sending ? "Sending" : (submitLabel ?? (type === "discovery_call" ? "Request my call" : "Send enquiry"))}
         </button>
         <p className="max-w-sm text-sm text-muted">
           We use your details only to reply to you. See our{" "}

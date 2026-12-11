@@ -2,28 +2,19 @@
 
 import { CheckCircleIcon } from "@phosphor-icons/react";
 import { usePathname } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
-import { getFormToken, subscribeNewsletter } from "@/app/actions/forms";
+import { useActionState, useEffect, useRef } from "react";
+import { subscribeNewsletter } from "@/app/actions/forms";
+import { useFormToken } from "@/components/site/use-form-token";
 import { track } from "@/lib/analytics";
 import { IDLE } from "@/lib/validation/form-constants";
 
 export function NewsletterForm({ consentText, idPrefix }: { consentText?: string; idPrefix: string }) {
   const pathname = usePathname();
   const [state, action, pending] = useActionState(subscribeNewsletter, IDLE);
-  const [token, setToken] = useState("");
-  const requested = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const form = useFormToken(1, formRef);
   const inputId = `${idPrefix}-newsletter-email`;
   const error = state.errors?.email ?? (state.status === "error" ? state.message : undefined);
-
-  const requestToken = () => {
-    if (requested.current) return;
-    requested.current = true;
-    getFormToken()
-      .then(setToken)
-      .catch(() => {
-        requested.current = false;
-      });
-  };
 
   useEffect(() => {
     if (state.status === "success") track("newsletter_signup", { page_path: pathname });
@@ -39,8 +30,8 @@ export function NewsletterForm({ consentText, idPrefix }: { consentText?: string
   }
 
   return (
-    <form action={action} onFocus={requestToken} onPointerDown={requestToken} noValidate className="w-full max-w-xl">
-      <input type="hidden" name="token" value={token} />
+    <form ref={formRef} action={action} onFocus={form.request} onPointerDown={form.request} onSubmit={form.onSubmit} noValidate className="w-full max-w-xl">
+      <input type="hidden" name="token" value={form.token} />
       <input type="hidden" name="sourcePath" value={pathname} />
       <div aria-hidden className="sr-only">
         <input type="text" name="website" tabIndex={-1} autoComplete="off" />

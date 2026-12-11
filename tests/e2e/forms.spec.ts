@@ -174,6 +174,19 @@ test.describe("enquiry forms", () => {
     await expect(page.locator("#programme-guide form").getByLabel("Free programme guide")).toHaveValue("");
   });
 
+  test("a visitor who presses the button at once, as after autofill, still gets the guide", async ({ page }) => {
+    const email = `quick.${Date.now()}@e2e.test`;
+    await page.goto("/");
+    const form = page.locator("#programme-guide form");
+    // No pause between typing and pressing: the token is not ready yet, so the form waits a moment and sends itself.
+    await form.getByLabel("Free programme guide").fill(email);
+    const [download] = await Promise.all([page.waitForEvent("download"), form.getByRole("button", { name: "Get the programme guide" }).click()]);
+    expect(download.suggestedFilename()).toBe("BCA-Programme-Guide-2026.pdf");
+    await expect(page.locator("#programme-guide").getByRole("status")).toContainText("Your programme guide is downloading");
+    await expect(page.getByText("could not verify")).toHaveCount(0);
+    expect((await sql`select count(*)::int as n from enquiries where email = ${email}`)[0]!.n).toBe(1);
+  });
+
   test("spam protection: bots, replays and floods are stopped", async ({ page }) => {
     await page.goto("/contact-us/");
     const form = page.locator("form").filter({ has: page.getByLabel("Full name") });
@@ -194,7 +207,8 @@ test.describe("enquiry forms", () => {
     await form.getByLabel("Full name").fill("Forged Token");
     await form.getByLabel("Email", { exact: true }).fill("forged@e2e.test");
     await form.getByLabel("Your message").fill("This submission has a made-up token.");
-    await expect(form.locator('input[name="token"]')).not.toHaveValue("");
+    // Wait until the real token is old enough, so the form does not hold itself back and put it back.
+    await waitForToken(page, form);
     await form.locator('input[name="token"]').evaluate((el: HTMLInputElement) => (el.value = "abc123.forged-signature"));
     await form.getByRole("button", { name: "Send enquiry" }).click();
     await expect(form.getByRole("alert")).toContainText("could not verify");

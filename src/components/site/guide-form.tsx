@@ -2,7 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { type ReactNode, useActionState, useEffect, useRef, useState } from "react";
-import { getFormToken, requestGuide } from "@/app/actions/forms";
+import { requestGuide } from "@/app/actions/forms";
+import { useFormToken } from "@/components/site/use-form-token";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { IDLE } from "@/lib/validation/form-constants";
@@ -28,20 +29,11 @@ function Check() {
 function Form({ variant, label, idPrefix, formNote, onReset }: Props & { onReset: () => void }) {
   const pathname = usePathname();
   const [state, action, pending] = useActionState(requestGuide, IDLE);
-  const [token, setToken] = useState("");
-  const requested = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const form = useFormToken(1, formRef);
+  const sending = pending || form.waiting;
   const inputId = `${idPrefix}-guide-email`;
   const error = state.errors?.email ?? (state.status === "error" ? state.message : undefined);
-
-  const requestToken = () => {
-    if (requested.current) return;
-    requested.current = true;
-    getFormToken()
-      .then(setToken)
-      .catch(() => {
-        requested.current = false;
-      });
-  };
 
   useEffect(() => {
     if (state.status === "success") track("generate_lead", { form_type: "guide", page_path: pathname });
@@ -94,8 +86,8 @@ function Form({ variant, label, idPrefix, formNote, onReset }: Props & { onReset
   }
 
   return (
-    <form action={action} onFocus={requestToken} onPointerDown={requestToken} noValidate className="m-0 flex flex-col gap-2.5">
-      <input type="hidden" name="token" value={token} />
+    <form ref={formRef} action={action} onFocus={form.request} onPointerDown={form.request} onSubmit={form.onSubmit} noValidate className="m-0 flex flex-col gap-2.5">
+      <input type="hidden" name="token" value={form.token} />
       <input type="hidden" name="sourcePath" value={pathname} />
       <div aria-hidden className="sr-only">
         <input type="text" name="website" tabIndex={-1} autoComplete="off" />
@@ -124,9 +116,9 @@ function Form({ variant, label, idPrefix, formNote, onReset }: Props & { onReset
           aria-describedby={error ? `${inputId}-error` : formNote ? `${inputId}-note` : undefined}
           className="min-h-12 min-w-0 flex-[1_1_13rem] rounded-full border-[1.5px] border-[#d9d3e6] bg-white px-5 font-text text-base font-medium text-ink-deep outline-none transition-[border-color,box-shadow] placeholder:text-[#6b6577] focus:border-lav-deep focus:shadow-[0_0_0_4px_var(--color-lav-100)] aria-[invalid=true]:border-danger"
         />
-        <button type="submit" disabled={pending} className={cn("btn shrink-0 font-text text-[0.9375rem]", variant === "hero" ? "btn-secondary border-[1.5px] border-ink-deep text-ink-deep" : "btn-primary min-w-32")}>
-          {pending ? "Sending" : variant === "hero" ? "Get the programme guide" : "Send it"}
-          {!pending && variant === "panel" && (
+        <button type="submit" disabled={sending} className={cn("btn shrink-0 font-text text-[0.9375rem]", variant === "hero" ? "btn-secondary border-[1.5px] border-ink-deep text-ink-deep" : "btn-primary min-w-32")}>
+          {sending ? "Sending" : variant === "hero" ? "Get the programme guide" : "Send it"}
+          {!sending && variant === "panel" && (
             <span aria-hidden className="fx-arrow">
               →
             </span>
