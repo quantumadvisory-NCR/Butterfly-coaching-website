@@ -60,6 +60,13 @@ const nextConfig: NextConfig = {
   // the old addresses keep working for anything that still points at them.
   async redirects() {
     return [
+      // One address for the site (11 December 2026): www goes to butterflycoachingacademy.com, path and query kept.
+      {
+        source: "/:path(.*)",
+        has: [{ type: "host", value: "www.butterflycoachingacademy.com" }],
+        destination: "https://butterflycoachingacademy.com/:path",
+        permanent: true,
+      },
       { source: "/images/brand/bca-logo-on-light.svg", destination: "/images/brand/bca-logo-mid-gray.svg", permanent: true },
       { source: "/images/brand/bca-mark.svg", destination: "/images/brand/bca-mark-mid-gray.svg", permanent: true },
       // The old WordPress site's tag, category and author archives (in its sitemap), for when the

@@ -2,11 +2,12 @@
 
 import { eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { describeUtm } from "@/lib/campaign";
 import { getMediaMap, getSettings } from "@/lib/content/public";
 import { db } from "@/lib/db";
 import { enquiries, newsletterSubscribers, programmes } from "@/lib/db/schema";
-import { escapeHtml, sendEmail } from "@/lib/email";
+import { emailConfigured, escapeHtml, sendEmail } from "@/lib/email";
 import { siteUrl } from "@/lib/env";
 import { sanitisePlainText } from "@/lib/sanitise";
 import { issueFormToken, rateLimit, verifyFormToken } from "@/lib/security";
@@ -207,6 +208,8 @@ export async function requestGuide(_prev: FormState, formData: FormData): Promis
     return { status: "error", message: "We could not verify this request. Please try again.", values };
   }
   const { email, sourcePath } = parsed.data;
+  let download: FormState["download"];
+  let emailed = false;
   try {
     if (!(await rateLimit("guide", 5, 15 * 60))) return { status: "error", message: TOO_MANY, values };
     const settings = await getSettings();
@@ -218,19 +221,63 @@ export async function requestGuide(_prev: FormState, formData: FormData): Promis
       .returning({ id: enquiries.id });
     const adminLink = `${siteUrl()}/admin/enquiries/${row!.id}/`;
     const to = (process.env.ENQUIRY_NOTIFY_TO || settings.contact.email).split(",").map((s) => s.trim()).filter(Boolean);
-    const result = await sendEmail({
-      to,
-      replyTo: email,
-      subject: `New ${ENQUIRY_LABELS.guide.toLowerCase()} from ${email}`,
-      text: `${email} asked for the programme guide (fees, dates and session times).\nSent from: ${sourcePath ?? "the website"}\n\nOpen in the admin: ${adminLink}`,
-      html: `<p style="font-family:sans-serif;font-size:14px"><b>${escapeHtml(email)}</b> asked for the programme guide (fees, dates and session times).<br>Sent from: ${escapeHtml(sourcePath ?? "the website")}</p><p style="font-family:sans-serif;font-size:14px"><a href="${adminLink}">Open in the admin</a></p>`,
+    download = await guideDownload();
+    const guide = download;
+    // The visitor gets the guide by email as well when email is set up (see docs/EMAIL_SETUP.md).
+    emailed = Boolean(guide) && emailConfigured();
+    // Both emails go out after the reply, so the guide starts downloading at once.
+    after(async () => {
+      try {
+        const [result, sentGuide] = await Promise.all([
+          sendEmail({
+            to,
+            replyTo: email,
+            subject: `New ${ENQUIRY_LABELS.guide.toLowerCase()} from ${email}`,
+            text: `${email} asked for the programme guide (fees, dates and session times).\nSent from: ${sourcePath ?? "the website"}\n\nOpen in the admin: ${adminLink}`,
+            html: `<p style="font-family:sans-serif;font-size:14px"><b>${escapeHtml(email)}</b> asked for the programme guide (fees, dates and session times).<br>Sent from: ${escapeHtml(sourcePath ?? "the website")}</p><p style="font-family:sans-serif;font-size:14px"><a href="${adminLink}">Open in the admin</a></p>`,
+          }),
+          guide ? sendGuide(email, guide, settings.contact.email) : Promise.resolve("skipped" as const),
+        ]);
+        await db()
+          .update(enquiries)
+          .set({ notificationStatus: result, message: sentGuide === "sent" ? `${message}\n\nThe guide was emailed to them automatically.` : message })
+          .where(eq(enquiries.id, row!.id));
+      } catch (error) {
+        console.error("[guide] could not send the emails", error);
+      }
     });
-    await db().update(enquiries).set({ notificationStatus: result }).where(eq(enquiries.id, row!.id));
   } catch (error) {
     console.error("[guide] failed to store the request", error);
     return { status: "error", message: GENERIC_ERROR, values };
   }
-  return { status: "success", values: { email }, download: await guideDownload() };
+  return { status: "success", values: { email }, download, emailed };
+}
+
+/** Emails the visitor their programme guide: attached, with a download link in case the attachment is stripped. */
+async function sendGuide(email: string, download: NonNullable<FormState["download"]>, replyTo: string) {
+  const url = new URL(download.href, siteUrl()).toString();
+  const site = siteUrl();
+  return sendEmail({
+    to: [email],
+    replyTo: replyTo || undefined,
+    subject: "Your programme guide from Butterfly Coaching Academy",
+    text: [
+      "Thank you for your interest in Butterfly Coaching Academy.",
+      "Your programme guide, with fees, dates and session times, is attached to this email.",
+      `You can also download it here: ${url}`,
+      "If you have a question about which level suits you, simply reply to this email.",
+      `Butterfly Coaching Academy\n${site}`,
+    ].join("\n\n"),
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#2b2b2b;max-width:560px">
+<p>Thank you for your interest in Butterfly Coaching Academy.</p>
+<p>Your programme guide, with fees, dates and session times, is attached to this email.</p>
+<p><a href="${escapeHtml(url)}" style="display:inline-block;background:#f5b700;color:#1f1f1f;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px">Download the programme guide (PDF)</a></p>
+<p>If you have a question about which level suits you, simply reply to this email.</p>
+<p style="color:#6b6b6b">Butterfly Coaching Academy<br><a href="${escapeHtml(site)}" style="color:#6b6b6b">${escapeHtml(site.replace(/^https?:\/\//, ""))}</a></p>
+</div>`,
+    // Resend fetches the file itself, so it must be on a public https address (the live site).
+    attachments: url.startsWith("https://") ? [{ filename: download.filename, path: url }] : undefined,
+  });
 }
 
 /** The programme guide PDF (Settings > Downloads), as a link that downloads it; none until one is set. */

@@ -16,6 +16,8 @@ export type FormState = {
   values?: Record<string, string>;
   /** A file to download straight away on success, e.g. the programme guide. */
   download?: { href: string; filename: string };
+  /** The guide was also emailed to the visitor (only when email is set up). */
+  emailed?: boolean;
 };
 
 export const IDLE: FormState = { status: "idle" };

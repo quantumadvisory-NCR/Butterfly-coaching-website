@@ -79,6 +79,7 @@ function Form({ variant, label, idPrefix, formNote, onReset }: Props & { onReset
                   Download the guide (PDF)
                 </a>
                 .{" "}
+                {state.emailed && email ? <>A copy is on its way to {email}. </> : null}
               </>
             ) : email ? (
               <>It will come to {email}. </>

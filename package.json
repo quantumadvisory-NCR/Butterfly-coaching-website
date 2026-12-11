@@ -18,6 +18,7 @@
     "db:reset": "tsx scripts/with-db.ts tsx scripts/seed.ts --reset",
     "content:upgrade-home": "tsx scripts/with-db.ts tsx scripts/upgrade-homepage.ts",
     "content:add-brochures": "tsx scripts/with-db.ts tsx scripts/add-brochures.ts",
+    "content:add-stories": "tsx scripts/with-db.ts tsx scripts/add-stories.ts",
     "images:optimise": "tsx scripts/optimise-images.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

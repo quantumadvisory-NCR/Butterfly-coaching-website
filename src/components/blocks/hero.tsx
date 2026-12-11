@@ -6,7 +6,7 @@ import { LivePill } from "@/components/site/live-pill";
 import { HeroSlideshow } from "@/components/site/hero-slideshow";
 import { WorldMap } from "@/components/site/world-map";
 import { ButtonLink } from "@/components/ui/button-link";
-import { Arrow, Butterfly, Flyer, LiveDot } from "@/components/ui/effects";
+import { Butterfly, Flyer, LiveDot } from "@/components/ui/effects";
 import { Emphasis, plainText } from "@/components/ui/emphasis";
 import { ArtDirectedImage, MediaImage } from "@/components/ui/media-image";
 import { cn } from "@/lib/utils";
@@ -114,13 +114,12 @@ function HomeHero({ data, ctx }: BlockProps<"hero">) {
             </p>
           )}
 
-          {/* The two buttons side by side (27 November 2026): the main one in yellow, the second outlined. */}
+          {/* The main button in yellow (no arrow since 11 December 2026), and an optional second one outlined beside it. */}
           {(primary || secondary) && (
             <div className="fx-rise flex flex-wrap items-center gap-3.5" style={delay(0.62)}>
               {primary && (
                 <ButtonLink href={primary.href} trackLabel={`Hero: ${primary.label}`} className="min-h-14 px-[1.875rem] font-text text-base">
                   {primary.label}
-                  <Arrow />
                 </ButtonLink>
               )}
               {secondary && (

@@ -141,7 +141,8 @@ test.describe("page builder", () => {
     // ---- publish ----
     await page.goto(editUrl);
     await page.getByRole("button", { name: "Publish", exact: true }).click();
-    await expect(page.getByRole("status")).toContainText("Published");
+    // The editor's own status line (a new-enquiry notice may be showing as well).
+    await expect(page.getByRole("status").filter({ hasText: "Published" }).first()).toBeVisible();
     await visitor.goto(path);
     await expect(visitor.getByRole("heading", { name: "First draft heading" })).toBeVisible();
     await expect(visitor.getByText("Body text for the test page.")).toBeVisible();
@@ -159,7 +160,8 @@ test.describe("page builder", () => {
 
     // ---- publish the changes ----
     await page.getByRole("button", { name: "Publish changes" }).click();
-    await expect(page.getByRole("status")).toContainText("Published");
+    // The editor's own status line (a new-enquiry notice may be showing as well).
+    await expect(page.getByRole("status").filter({ hasText: "Published" }).first()).toBeVisible();
     await visitor.goto(path);
     await expect(visitor.getByRole("heading", { name: "Second heading, not yet live" })).toBeVisible();
 

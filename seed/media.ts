@@ -46,6 +46,16 @@ const person = (slug: string, name: string, role: string, legacy: string, usedOn
   focal: [0.5, 0.2],
 });
 
+const supplied = (slug: string, name: string, usedOn: string): MediaSeed => ({
+  key: `person.${slug}`,
+  url: `/images/people/${slug}.webp`,
+  source: "bca",
+  alt: name,
+  licence: "Photograph supplied by the owner with the person's testimonial (11 December 2026).",
+  usedOn,
+  focal: [0.5, 0.2],
+});
+
 const event = (name: string, alt: string, caption: string, legacy: string): MediaSeed => ({
   key: `gallery.${name}`,
   url: `/images/gallery/${name}.jpg`,
@@ -146,11 +156,14 @@ export const MEDIA: MediaSeed[] = [
   person("sandeep-chugh", "Sandeep Chugh", "", "2026/02/SandeepSingh11.png", "Student stories"),
   person("naved-narayan", "Naved Narayan", "", "2026/02/Naved11.png", "Student stories, Home"),
   person("anup-nayar", "Anup Nayar", "", "2026/02/AnupNayar11.png", "Student stories"),
-  person("cecilla-fretias", "Cecilla Fretias", "", "2026/02/Cecillia11.png", "Student stories"),
+  person("cecilla-fretias", "Cecilia Freitas", "", "2026/02/Cecillia11.png", "Student stories"),
   person("rajendra-pratap-singh", "Rajendra Pratap Singh", "", "2026/02/Rajendra11.png", "Student stories"),
   person("nand-kishore", "Nand Kishore", "", "2026/02/Nandkishore-1.png", "Student stories"),
   person("anju-nayar", "Anju Nayar", "", "2026/02/AnjuNAyar.png", "Student stories"),
   person("mrinal-bafna", "Mrinal Bafna", "", "2026/02/Mrinal11.png", "Student stories, Home"),
+  // Supplied by the owner on 11 December 2026, cropped from the testimonial cards they sent.
+  supplied("snehil-kaushik", "Snehil Kaushik", "Student stories, Home"),
+  supplied("rakesh-v", "Rakesh V", "Student stories, Home"),
 
   /* ---- AI-generated editorial photography ---- */
   ai("hero-coaching-conversation", "A coach listens closely as her client talks through an idea, seated in armchairs beside a bright window", "Home hero (phones and tablets)", [0.5, 0.45]),

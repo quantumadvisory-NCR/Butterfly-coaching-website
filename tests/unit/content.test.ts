@@ -88,8 +88,8 @@ describe("seed content", () => {
     expect(hero.data.primaryCta).toEqual({ label: "Find your ICF level", href: "#programmes" });
     expect(hero.data).not.toHaveProperty("ctaNote");
     expect(hero.data.eyebrow).toBe("ICF-accredited at all 3 levels");
-    // The guide button beside the main one (27 November 2026), leading to the guide form under the buttons.
-    expect(hero.data.secondaryCta).toEqual({ label: "Get a programme guide", href: "#programme-guide" });
+    // No second button since 11 December 2026: the guide form itself sits under the main button.
+    expect(hero.data).not.toHaveProperty("secondaryCta");
     expect(hero.data.guideForm).toBe(true);
   });
 
@@ -155,6 +155,22 @@ describe("seed content", () => {
   it("never presents an AI image as a real person", () => {
     for (const item of MEDIA.filter((m) => m.key.startsWith("person."))) expect(item.source, item.key).toBe("bca");
     for (const item of MEDIA.filter((m) => m.source === "ai")) expect(item.alt, item.key).not.toMatch(/anup|kanika|vijay|sucheta|misk/i);
+  });
+
+  it("has the owner's two new stories first, and spells Cecilia Freitas as she does", () => {
+    expect(TESTIMONIALS.slice(0, 2).map((t) => t.name)).toEqual(["Snehil Kaushik", "Rakesh V"]);
+    for (const t of TESTIMONIALS.slice(0, 2)) {
+      expect(t.photo, t.name).toBeTruthy();
+      // Four paragraphs each, as on the cards the owner sent.
+      expect(t.quote.split("\n\n"), t.name).toHaveLength(4);
+    }
+    const names = TESTIMONIALS.map((t) => t.name);
+    expect(names).toContain("Cecilia Freitas");
+    expect(names).not.toContain("Cecilla Fretias");
+    expect(MEDIA.find((m) => m.key === "person.cecilla-fretias")!.alt).toBe("Cecilia Freitas");
+    // The homepage carousel has room for every story.
+    const stories = PAGES.find((p) => p.path === "/")!.sections.find((s) => s.type === "testimonials")!;
+    expect(Number(stories.data.limit)).toBeGreaterThanOrEqual(TESTIMONIALS.length);
   });
 
   it("keeps testimonial extracts word for word", () => {

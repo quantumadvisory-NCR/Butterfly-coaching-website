@@ -144,6 +144,8 @@ If any of these fail, the adapters to look at are `src/lib/auth/supabase.ts` and
 
 Without this, enquiries are still saved and shown in the admin inbox; no email is sent, and the dashboard says so.
 
+The same settings also email each visitor who asks for the programme guide their own copy (PDF attached). Step-by-step for the owner: [EMAIL_SETUP.md](EMAIL_SETUP.md).
+
 1. Create a Resend account and verify your sending domain.
 2. Create an API key.
 3. Add to the environment and redeploy:

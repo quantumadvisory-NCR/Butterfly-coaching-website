@@ -21,7 +21,7 @@ export const CONTENT_TAG = "content";
  * a deployment with fresh content (December 2026: the brochures and programme guide, written to
  * the database just before that deployment).
  */
-const CACHE_VERSION = "bca-2026-12";
+const CACHE_VERSION = "bca-2026-12-11";
 
 function cached<A extends unknown[], R>(key: string, fn: (...args: A) => Promise<R>) {
   return cache(unstable_cache(fn, [CACHE_VERSION, key], { tags: [CONTENT_TAG], revalidate: 3600 }));

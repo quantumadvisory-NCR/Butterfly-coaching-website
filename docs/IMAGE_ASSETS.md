@@ -4,8 +4,8 @@
 
 Every image the site ships with, where it came from, how it may be used and where it appears.
 
-- **58 assets**: 34 authentic BCA assets, 24 AI-generated, 0 stock.
-- **Total weight of the masters: 6,583 KB.** Visitors never download a master: `next/image` serves AVIF or WebP at the size their screen needs.
+- **61 assets**: 37 authentic BCA assets, 24 AI-generated, 0 stock.
+- **Total weight of the masters: 6,687 KB.** Visitors never download a master: `next/image` serves AVIF or WebP at the size their screen needs.
 - All files are hosted locally under `public/images/`. Nothing is hot-linked from a third-party site.
 - No stock photography was needed. If stock is added later, record it in `seed/media.ts` (or set "Where it came from" to "Licensed stock" in the Media library) with the source link and licence.
 
@@ -22,7 +22,7 @@ Every image the site ships with, where it came from, how it may be used and wher
 - [ ] Owner confirms BCA holds the rights to each authentic photograph and that the people pictured have consented.
 - [ ] Owner confirms permission to display each client logo.
 - [ ] Owner confirms current ICF accreditation for each level before its mark is shown (see CONTENT_APPROVAL_CHECKLIST.md).
-- [x] Owner approves the logo variant used on light backgrounds: mid gray wordmark and antennae (October 2026).
+- [ ] Owner approves the navy-wordmark logo variant used on light backgrounds.
 - [ ] Owner reviews the AI-generated photography and is comfortable with its use. Consider adding a short note to the site footer or privacy policy if your audience would expect disclosure.
 
 ## Brand
@@ -31,14 +31,13 @@ The official BCA logo and the butterfly mark taken from it.
 
 | File (under `public/images/`) | Type | Size | Alt text | Used on | Licence or usage status | Source |
 |---|---|---|---|---|---|---|
-| `brand/bca-logo-mid-gray.svg` | Original (BCA) | 319 x 89, 13 KB | Butterfly Coaching Academy | Site header, admin sign-in | Official BCA logo. Wordmark and antennae recoloured from white to mid gray #5F5F5F for light backgrounds, as chosen by the owner (October 2026; navy before, as `bca-logo-on-light.svg`); artwork otherwise unchanged. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/01/footer-logo.svg) |
+| `brand/bca-logo-mid-gray.svg` | Original (BCA) | 319 x 89, 13 KB | Butterfly Coaching Academy | Site header, admin | Official BCA logo. Wordmark and antennae recoloured from white to mid gray #5F5F5F for light backgrounds, as chosen by the owner; artwork otherwise unchanged. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/01/footer-logo.svg) |
 | `brand/bca-logo-on-dark.svg` | Original (BCA) | 319 x 89, 13 KB | Butterfly Coaching Academy | Site footer | Official BCA logo, unmodified. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/01/footer-logo.svg) |
-| `brand/bca-mark-mid-gray.svg` | Original (BCA) | 98 x 90, 5 KB | Butterfly Coaching Academy butterfly mark | Light backgrounds (phone menu) | The complete butterfly (both wings and the mid gray antennae) from the official logo, unmodified shapes. An earlier copy used an 82-wide frame that cut off the right wing and left out the antennae. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/01/footer-logo.svg) |
-| `brand/bca-mark-on-dark.svg` | Original (BCA) | 98 x 90, 5 KB | Butterfly Coaching Academy butterfly mark | Call-to-action emblem, student story showcase, admin sidebar | As above, with the white antennae of the on-dark logo. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/01/footer-logo.svg) |
+| `brand/bca-mark-mid-gray.svg` | Original (BCA) | 98 x 90, 5 KB | Butterfly Coaching Academy butterfly mark | Phone menu | Butterfly emblem extracted from the official BCA logo, unmodified shapes; antennae in mid gray #5F5F5F. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/01/footer-logo.svg) |
 
 ## ICF accreditation marks
 
-As displayed on the existing BCA website. All three levels are shown on the new site: the owner confirmed Level 3 accreditation on 10 October 2026 (see CONTENT_APPROVAL_CHECKLIST.md).
+As displayed on the existing BCA website. Only Level 1 and Level 2 are shown on the new site.
 
 | File (under `public/images/`) | Type | Size | Alt text | Used on | Licence or usage status | Source |
 |---|---|---|---|---|---|---|
@@ -72,11 +71,13 @@ Authentic photographs of real people. Never replaced with generated imagery.
 | `people/sandeep-chugh.webp` | Original (BCA) | 700 x 860, 47 KB | Sandeep Chugh | Student stories | Authentic photograph of a real person from the existing BCA website. Confirm consent before launch. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/02/SandeepSingh11.png) |
 | `people/naved-narayan.webp` | Original (BCA) | 700 x 860, 37 KB | Naved Narayan | Student stories, Home | Authentic photograph of a real person from the existing BCA website. Confirm consent before launch. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/02/Naved11.png) |
 | `people/anup-nayar.webp` | Original (BCA) | 700 x 860, 37 KB | Anup Nayar | Student stories | Authentic photograph of a real person from the existing BCA website. Confirm consent before launch. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/02/AnupNayar11.png) |
-| `people/cecilla-fretias.webp` | Original (BCA) | 700 x 860, 77 KB | Cecilla Fretias | Student stories | Authentic photograph of a real person from the existing BCA website. Confirm consent before launch. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/02/Cecillia11.png) |
+| `people/cecilla-fretias.webp` | Original (BCA) | 700 x 860, 77 KB | Cecilia Freitas | Student stories | Authentic photograph of a real person from the existing BCA website. Confirm consent before launch. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/02/Cecillia11.png) |
 | `people/rajendra-pratap-singh.webp` | Original (BCA) | 700 x 860, 32 KB | Rajendra Pratap Singh | Student stories | Authentic photograph of a real person from the existing BCA website. Confirm consent before launch. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/02/Rajendra11.png) |
 | `people/nand-kishore.webp` | Original (BCA) | 700 x 860, 38 KB | Nand Kishore | Student stories | Authentic photograph of a real person from the existing BCA website. Confirm consent before launch. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/02/Nandkishore-1.png) |
 | `people/anju-nayar.webp` | Original (BCA) | 700 x 860, 44 KB | Anju Nayar | Student stories | Authentic photograph of a real person from the existing BCA website. Confirm consent before launch. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/02/AnjuNAyar.png) |
 | `people/mrinal-bafna.webp` | Original (BCA) | 700 x 860, 41 KB | Mrinal Bafna | Student stories, Home | Authentic photograph of a real person from the existing BCA website. Confirm consent before launch. | [source](https://butterflycoachingacademy.com/wp-content/uploads/2026/02/Mrinal11.png) |
+| `people/snehil-kaushik.webp` | Original (BCA) | 700 x 860, 20 KB | Snehil Kaushik | Student stories, Home | Photograph supplied by the owner with the person's testimonial (11 December 2026). |  |
+| `people/rakesh-v.webp` | Original (BCA) | 700 x 860, 22 KB | Rakesh V | Student stories, Home | Photograph supplied by the owner with the person's testimonial (11 December 2026). |  |
 
 ## Event photographs
 

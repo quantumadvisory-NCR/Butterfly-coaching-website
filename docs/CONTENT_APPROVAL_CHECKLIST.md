@@ -92,7 +92,8 @@ None of these appear anywhere on your existing site, so none appear on the new o
 All twelve were migrated word for word from your existing site and are marked **Approved**, since you had already published them.
 
 - [ ] Confirm each person still consents to appearing on the new site, with their photograph.
-- [ ] Check the spelling of **Cecilla Fretias** (her image file was named "Cecillia") and **Vijay Srinivasan** (the testimonial spelt it "Sriniwasan").
+- [x] Spelling of **Cecilia Freitas** corrected by the owner on 11 December 2026 (it read "Cecilla Fretias").
+- [ ] Check the spelling of **Vijay Srinivasan** (the testimonial spelt it "Sriniwasan").
 - [ ] Kanika Vijai and Vijay Srinivasan appear both as faculty and as testimonial authors. Confirm you are comfortable with that.
 - [ ] Add each person's role or organisation if they agree.
 

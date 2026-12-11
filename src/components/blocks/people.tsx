@@ -368,7 +368,7 @@ export function TestimonialGrid({ items, ctx }: { items: TestimonialView[]; ctx:
             </span>
           )}
           <blockquote className="mt-4 leading-relaxed text-ink">
-            <p>“{t.quote}”</p>
+            <p className="whitespace-pre-line">“{t.quote}”</p>
           </blockquote>
           <Attribution t={t} ctx={ctx} />
         </figure>
@@ -420,7 +420,7 @@ function StoryCard({ t, credential, ctx, lead = false }: { t: TestimonialView; c
           lead && (quote.length > 280 ? "text-lg md:text-xl" : "text-xl md:text-2xl"),
         )}
       >
-        <p>“{quote}”</p>
+        <p className="whitespace-pre-line">“{quote}”</p>
       </blockquote>
       <figcaption className="mt-auto flex items-center gap-3 pt-6">
         {photo ? (
@@ -474,7 +474,7 @@ function StorySpotlight({ t, ctx }: { t: TestimonialView; ctx: BlockContext }) {
           <QuotesIcon weight="fill" className="size-7 md:size-8" />
         </span>
         <blockquote className={cn("mt-5 font-medium leading-relaxed text-navy", t.quote.length > 420 ? "text-lg" : "text-lg md:text-xl lg:text-[1.375rem] lg:leading-relaxed")}>
-          <p>“{t.quote}”</p>
+          <p className="whitespace-pre-line">“{t.quote}”</p>
         </blockquote>
       </div>
     </figure>

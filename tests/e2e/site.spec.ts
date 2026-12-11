@@ -288,9 +288,12 @@ test.describe("homepage design (November 2026)", () => {
     const partners = page.locator("#partners");
     await expect(partners.getByRole("heading", { name: "Organisations our founder has worked with" })).toBeVisible();
     for (const name of ["Axis Bank", "upGrad", "Vi (Vodafone Idea)", "Amazon"]) await expect(partners.getByRole("img", { name })).toBeVisible();
-    // The hero's two buttons.
+    // The hero's one button (11 December 2026): no arrow, and no "Get a programme guide" beside it.
     const hero = page.locator("main section").first();
-    await expect(hero.getByRole("link", { name: "Get a programme guide" })).toHaveAttribute("href", "#programme-guide");
+    await expect(hero.getByRole("link", { name: "Get a programme guide" })).toHaveCount(0);
+    const main = hero.getByRole("link", { name: "Find your ICF level", exact: true });
+    await expect(main).toHaveAttribute("href", "#programmes");
+    await expect(main.locator(".fx-arrow")).toHaveCount(0);
   });
 
   test("the About page shows the ICF Foundation certificate whole", async ({ page }) => {
@@ -404,6 +407,27 @@ test.describe("homepage design (November 2026)", () => {
     await page.mouse.wheel(120, 0);
     await expect.poll(async () => Math.abs((await shift()) - beforeSwipe)).toBeGreaterThan(60);
     expect(await track.evaluate((el) => getComputedStyle(el).touchAction)).toBe("pan-y pinch-zoom");
+  });
+
+  test("the stories page shows the new stories in full, paragraph by paragraph", async ({ page }) => {
+    await page.goto("/testimonial/");
+    for (const name of ["Snehil Kaushik", "Rakesh V", "Cecilia Freitas"]) await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Cecilla Fretias")).toHaveCount(0);
+    const quote = page.locator("blockquote p", { hasText: "Grateful to Butterfly Coaching Academy and Anup" }).first();
+    await expect(quote).toContainText("At the ACC level, coaching often focuses on the what");
+    expect(await quote.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe("pre-line");
+    // The photograph sits beside the name, so it is decorative (empty alt); check that it loads.
+    const photo = page.locator('img[src*="snehil-kaushik"]').first();
+    await expect(photo).toBeVisible();
+    expect(await photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  });
+
+  test("www.butterflycoachingacademy.com redirects to the main address, keeping the path", async ({ request }) => {
+    const response = await request.get("/about-us/?ref=x", { headers: { host: "www.butterflycoachingacademy.com" }, maxRedirects: 0 });
+    expect(response.status()).toBe(308);
+    expect(response.headers().location).toBe("https://butterflycoachingacademy.com/about-us/?ref=x");
+    const home = await request.get("/", { headers: { host: "www.butterflycoachingacademy.com" }, maxRedirects: 0 });
+    expect(home.headers().location).toBe("https://butterflycoachingacademy.com/");
   });
 
   test("on phones the fees table becomes one card per level", async ({ page }) => {

@@ -392,6 +392,28 @@ export const PROGRAMMES = [
 const SOURCE_NOTE = "Published on the existing BCA website (/testimonial/). Reconfirm consent and spelling of the name before launch.";
 
 export const TESTIMONIALS = [
+  // Sent by the owner on 11 December 2026 (their testimonial cards), word for word.
+  {
+    name: "Snehil Kaushik",
+    roleTitle: "Senior Customer Success Manager (Enterprise)",
+    organisation: "Indeed",
+    photo: "person.snehil-kaushik",
+    programme: "level-2-pcc",
+    quote:
+      "At the ACC level, coaching often focuses on the what—helping a client look at their problem through a fresh, non-judgmental lens. Stepping into PCC has shown me that lasting change requires going deeper: moving from the surface to the unknown sea of the client’s subconscious, and shifting the focus from the problem to the person (the who).\n\nMy greatest takeaway from this program has been learning to sit comfortably in that 'unknown zone.' Navigating a client’s emotional and psychological complexities as a pure, non-judgmental mirror is deceptively simple yet deeply challenging—and it’s in that space of shared discovery that problems dissolve or fundamentally shift.\n\nThank you, Anup, for anchoring us in this truth in every session: becoming a masterful coach isn't about learning astonishing new techniques—it’s about inner transformation. This experience justifies the investment far beyond credentials, giving me deeper, transformative coaching, confidence in the 'unknown zone,' and personal growth as a calmer, more patient human being comfortable in my own skin and unafraid of uncertainty.\n\nGrateful to Butterfly Coaching Academy and Anup for a journey that elevates both the coach and the person behind the practice.",
+    excerpt:
+      "Stepping into PCC has shown me that lasting change requires going deeper: moving from the surface to the unknown sea of the client’s subconscious, and shifting the focus from the problem to the person (the who).",
+  },
+  {
+    name: "Rakesh V",
+    roleTitle: "Entrepreneur and Leadership Coach",
+    photo: "person.rakesh-v",
+    programme: "level-2-pcc",
+    quote:
+      "What stands out for me about Butterfly Coaching Academy is the depth of its training and the strong foundations it builds. Right from the ACC level, we learned that powerful questions emerge from attentive listening and genuine presence, not preset scripts.\n\nAs I progress through the PCC program, practices like responsive listening, Clean Language questioning, and adjacency, combined with Anup's insightful 1:1 and group mentoring, are helping me shift from the \"What\" of the problem to the \"Who\" of the client—a shift essential for enabling lasting transformation beyond solving immediate problems.\n\nHaving compared transcripts of my coaching sessions across both programs, I can already see a clear difference in the depth of my coaching, even though I am only midway through the PCC program.\n\nI highly recommend BCA's PCC program to coaches who are serious about mastering their craft.",
+    excerpt:
+      "Having compared transcripts of my coaching sessions across both programs, I can already see a clear difference in the depth of my coaching, even though I am only midway through the PCC program.",
+  },
   {
     name: "Dr. Supriya Dhongde",
     roleTitle: "Executive Coach and Psychologist",
@@ -418,7 +440,9 @@ export const TESTIMONIALS = [
     excerpt: "Being a practicing coach, I thought I knew it all. But understanding the nuances of ICF standards and applying it in my work has provided some remarkable results.",
   },
   {
-    name: "Cecilla Fretias",
+    name: "Cecilia Freitas",
+    // Her record keeps the id it was first seeded with, under the old spelling, so a re-seed renames it in place.
+    seedName: "Cecilla Fretias",
     photo: "person.cecilla-fretias",
     programme: "level-1-acc",
     quote:
@@ -646,8 +670,7 @@ export const HOME_HERO = {
   subheading: "==Rooted in India. Recognised worldwide.== ICF coach training built on practice, review and founder mentoring.",
   // The owner's brief of 25 November 2026: the main button leads to the programmes and fees table.
   primaryCta: link("Find your ICF level", "#programmes"),
-  // Beside the main button (27 November 2026); it leads to the guide form under the buttons.
-  secondaryCta: link("Get a programme guide", "#programme-guide"),
+  // No second button (11 December 2026): the guide form sits right under the main button.
   guideForm: true,
   guideLabel: "Free programme guide: fees, dates and session times",
   // Authentic BCA photograph: Anup Mittal with learners around a practice table.
@@ -800,7 +823,7 @@ export const HOME_STORIES = {
   // A moving carousel of every approved story (22 November 2026).
   source: "all",
   layout: "carousel",
-  limit: 12,
+  limit: 24,
   cta: link("Read more stories", "/testimonial/"),
 };
 

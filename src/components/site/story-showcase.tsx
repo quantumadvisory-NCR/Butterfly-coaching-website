@@ -59,7 +59,7 @@ function FeaturedStory({ story }: { story: Story }) {
             <CaretDownIcon aria-hidden weight="bold" className={cn("size-4 transition-transform", expanded && "rotate-180")} />
           </button>
           <div id={`story-full-${story.id}`} hidden={!expanded} className="mt-3 border-l-2 border-accent/70 pl-4 text-[1.0313rem] leading-relaxed text-white/85">
-            <p>“{story.quote}”</p>
+            <p className="whitespace-pre-line">“{story.quote}”</p>
           </div>
         </div>
       )}

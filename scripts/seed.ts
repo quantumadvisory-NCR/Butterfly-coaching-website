@@ -263,9 +263,10 @@ export async function seed(options: { reset?: boolean; quiet?: boolean } = {}) {
     /* ---- testimonials ---- */
     for (const [position, t] of TESTIMONIALS.entries()) {
       const row = {
-        id: seedId(`testimonial:${t.name}`),
+        id: seedId(`testimonial:${"seedName" in t ? t.seedName : t.name}`),
         name: t.name,
         roleTitle: t.roleTitle,
+        organisation: "organisation" in t ? t.organisation : null,
         quote: t.quote,
         excerpt: t.excerpt,
         photoId: mediaId(t.photo),

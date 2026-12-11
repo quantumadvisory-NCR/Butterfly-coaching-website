@@ -7,7 +7,9 @@ import "server-only";
 
 export type EmailResult = "sent" | "skipped" | "failed";
 
-type Message = { to: string[]; subject: string; text: string; html: string; replyTo?: string };
+/** A file Resend fetches from a public address and attaches (https only). */
+type Attachment = { filename: string; path: string };
+type Message = { to: string[]; subject: string; text: string; html: string; replyTo?: string; attachments?: Attachment[] };
 
 export function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
@@ -29,8 +31,10 @@ export async function sendEmail(message: Message): Promise<EmailResult> {
         text: message.text,
         html: message.html,
         reply_to: message.replyTo,
+        attachments: message.attachments,
       }),
-      signal: AbortSignal.timeout(8000),
+      // Longer when Resend has to fetch an attachment first.
+      signal: AbortSignal.timeout(message.attachments?.length ? 15000 : 8000),
     });
     if (!response.ok) {
       console.error("[email] Resend rejected the message", response.status, await response.text());
