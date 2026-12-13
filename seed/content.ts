@@ -1342,10 +1342,15 @@ export const PAGES: PageSeed[] = [
         data: {
           heading: "Moments from our workshops",
           intro: "",
+          // Even rows of six workshop photographs (the owner's request of 13 December 2026).
+          layout: "grid",
           images: [
             { image: m("gallery.anup-facilitating-leadership-session"), caption: "" },
             { image: m("gallery.anup-with-table-group"), caption: "" },
             { image: m("gallery.workshop-cohort-group-photo"), caption: "" },
+            { image: m("gallery.anup-facilitating-workshop"), caption: "" },
+            { image: m("gallery.corporate-workshop-in-session"), caption: "" },
+            { image: m("gallery.leadership-workshop-group"), caption: "Participants celebrating together" },
           ],
         },
       },

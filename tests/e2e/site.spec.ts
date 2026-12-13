@@ -338,6 +338,39 @@ test.describe("homepage design (November 2026)", () => {
     await expect(main.locator(".fx-arrow")).toHaveCount(0);
   });
 
+  test("beside the hero's main button, learners' faces lead to their stories (13 December 2026)", async ({ page }) => {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto("/");
+      const hero = page.locator("main section").first();
+      const proof = hero.getByRole("link", { name: /student stories/ });
+      await expect(proof).toBeVisible();
+      await expect(proof).toHaveAttribute("href", "/testimonial/");
+      expect(await proof.locator("img").count()).toBeGreaterThanOrEqual(3);
+      // It never overlaps the main button or the guide form below it.
+      const button = (await hero.getByRole("link", { name: "Find your ICF level", exact: true }).boundingBox())!;
+      const box = (await proof.boundingBox())!;
+      const form = (await page.locator("#programme-guide").boundingBox())!;
+      const apart = box.x >= button.x + button.width || box.y >= button.y + button.height;
+      expect(apart, `${viewport.width}px: beside or below the button`).toBe(true);
+      expect(box.y + box.height, `${viewport.width}px: above the guide form`).toBeLessThanOrEqual(form.y);
+    }
+  });
+
+  test("the About page shows six workshop photographs in even rows", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/about-us/");
+    const section = page.locator("section", { has: page.getByRole("heading", { name: "Moments from our workshops" }) });
+    const frames = section.locator("figure > div");
+    await expect(frames).toHaveCount(6);
+    const boxes = await frames.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => ({ w: Math.round(r.width), h: Math.round(r.height), y: Math.round(r.top) })));
+    for (const box of boxes) {
+      expect(box.h).toBe(boxes[0]!.h);
+      expect(Math.abs(box.w / box.h - 4 / 3)).toBeLessThan(0.02);
+    }
+    expect(new Set(boxes.map((b) => b.y)).size, "two rows of three").toBe(2);
+  });
+
   test("the About page shows the ICF Foundation certificate whole", async ({ page }) => {
     await page.goto("/about-us/");
     const section = page.locator("#icf-foundation");

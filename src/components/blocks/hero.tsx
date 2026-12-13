@@ -4,6 +4,7 @@ import { GlobeBadge } from "@/components/site/globe-badge";
 import { GuideForm } from "@/components/site/guide-form";
 import { LivePill } from "@/components/site/live-pill";
 import { HeroSlideshow } from "@/components/site/hero-slideshow";
+import { LearnerProof } from "@/components/site/learner-proof";
 import { WorldMap } from "@/components/site/world-map";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Butterfly, Flyer, LiveDot } from "@/components/ui/effects";
@@ -114,9 +115,10 @@ function HomeHero({ data, ctx }: BlockProps<"hero">) {
             </p>
           )}
 
-          {/* The main button in yellow (no arrow since 11 December 2026), and an optional second one outlined beside it. */}
+          {/* The main button in yellow (no arrow since 11 December 2026), and an optional second one outlined beside it.
+              Without a second button, learners' faces and their stories sit there instead (13 December 2026). */}
           {(primary || secondary) && (
-            <div className="fx-rise flex flex-wrap items-center gap-3.5" style={delay(0.62)}>
+            <div className="fx-rise flex flex-wrap items-center gap-x-5 gap-y-3.5" style={delay(0.62)}>
               {primary && (
                 <ButtonLink href={primary.href} trackLabel={`Hero: ${primary.label}`} className="min-h-14 px-[1.875rem] font-text text-base">
                   {primary.label}
@@ -127,6 +129,7 @@ function HomeHero({ data, ctx }: BlockProps<"hero">) {
                   {secondary.label}
                 </ButtonLink>
               )}
+              {!secondary && <LearnerProof ctx={ctx} />}
             </div>
           )}
 

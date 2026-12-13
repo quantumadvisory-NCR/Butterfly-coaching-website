@@ -9,6 +9,37 @@ import { type BlockProps, pickMedia } from "./types";
 export function GalleryBlock({ data, ctx }: BlockProps<"gallery">) {
   const images = data.images.map((item) => ({ ...item, media: pickMedia(ctx, item.image) })).filter((item) => item.media);
   if (images.length === 0) return null;
+  // Even rows (13 December 2026): every photo in the same 4:3 frame, so captions line up. Shown sharper
+  // than the default, because these are real photographs people look at closely.
+  if (data.layout === "grid") {
+    return (
+      <Section background={data.background} anchor={data.anchor}>
+        <div className="container-site">
+          <SectionHeading heading={data.heading} intro={data.intro} />
+          <ul className="mt-9 grid gap-x-5 gap-y-7 min-[30rem]:grid-cols-2 md:mt-12 lg:grid-cols-3">
+            {images.map((item, i) => (
+              <li key={`${item.media!.id}-${i}`}>
+                <figure className="group">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-tint-deep shadow-[0_18px_36px_-28px_rgb(43_43_43/0.7)]">
+                    <MediaImage
+                      media={item.media}
+                      fill
+                      quality={85}
+                      sizes="(min-width: 80rem) 400px, (min-width: 64rem) 31vw, (min-width: 30rem) 46vw, 100vw"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    />
+                  </div>
+                  {(item.caption || item.media!.caption) && (
+                    <figcaption className="mt-3 text-sm text-muted">{item.caption || item.media!.caption}</figcaption>
+                  )}
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+    );
+  }
   return (
     <Section background={data.background} anchor={data.anchor}>
       <div className="container-site">
@@ -18,7 +49,7 @@ export function GalleryBlock({ data, ctx }: BlockProps<"gallery">) {
             <li key={`${item.media!.id}-${i}`} className="mb-5 break-inside-avoid">
               <figure>
                 <div className="overflow-hidden rounded-card bg-tint-deep">
-                  <MediaImage media={item.media} sizes="(min-width: 64rem) 31vw, (min-width: 30rem) 46vw, 100vw" />
+                  <MediaImage media={item.media} quality={85} sizes="(min-width: 64rem) 31vw, (min-width: 30rem) 46vw, 100vw" />
                 </div>
                 {(item.caption || item.media!.caption) && (
                   <figcaption className="mt-2.5 text-sm text-muted">{item.caption || item.media!.caption}</figcaption>

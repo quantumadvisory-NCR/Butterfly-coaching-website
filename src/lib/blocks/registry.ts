@@ -486,6 +486,15 @@ const gallery = [
   { type: "text", name: "heading", label: "Heading", help: EFFECTS, maxLength: 120 },
   { type: "textarea", name: "intro", label: "Introduction", maxLength: 300, rows: 2 },
   {
+    type: "select",
+    name: "layout",
+    label: "Layout",
+    options: [
+      { value: "masonry", label: "Each photo at its own shape (many photos)" },
+      { value: "grid", label: "Even rows, every photo the same shape (a few photos)" },
+    ],
+  },
+  {
     type: "list",
     name: "images",
     label: "Images",

@@ -291,23 +291,43 @@ async function sendGuide(email: string, download: NonNullable<FormState["downloa
   };
   const url = tagged(download.href);
   const home = tagged("/");
+  const logo = new URL("/images/brand/bca-logo-email.png", site).toString();
+  // The owner's own wording (13 December 2026), emoji and all. The PDF is also attached.
+  const p = (html: string, extra = "") => `<p style="margin:0 0 16px;${extra}">${html}</p>`;
   return sendEmail({
     to: [email],
     replyTo: replyTo || undefined,
-    subject: "Your programme guide from Butterfly Coaching Academy",
+    subject: "Your programme guide from Butterfly Coaching Academy 🦋",
     text: [
-      "Thank you for your interest in Butterfly Coaching Academy.",
-      "Your programme guide, with fees, dates and session times, is attached to this email.",
-      `You can also download it here: ${url}`,
-      "If you have a question about which level suits you, simply reply to this email.",
-      `Butterfly Coaching Academy\n${home}`,
+      "Hello there! 🦋",
+      "Thank you for choosing Butterfly Coaching Academy!",
+      "We're delighted to have you here. 💛",
+      "Your requested guide is ready, and we're excited for you to explore it!",
+      "📖 Your guide is just one click away.",
+      `DOWNLOAD YOUR FREE GUIDE: ${url}`,
+      "We hope this resource brings you valuable insights, fresh perspectives, and practical guidance to support you on your journey of personal growth and transformation.",
+      "At Butterfly Coaching Academy, we believe that every individual has the potential to grow, transform, and create a more fulfilling life. We're happy to be a small part of your journey.",
+      "✨ A little reminder: Every great transformation begins with a single step. We're glad you've taken yours!",
+      "Should you have any questions or need assistance, simply reply to this email. We'd love to hear from you.",
+      "With warmth and gratitude,\nTeam Butterfly Coaching Academy 🦋\nGrow. Transform. Flourish.",
+      home,
     ].join("\n\n"),
-    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#2b2b2b;max-width:560px">
-<p>Thank you for your interest in Butterfly Coaching Academy.</p>
-<p>Your programme guide, with fees, dates and session times, is attached to this email.</p>
-<p><a href="${escapeHtml(url)}" style="display:inline-block;background:#f5b700;color:#1f1f1f;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px">Download the programme guide (PDF)</a></p>
-<p>If you have a question about which level suits you, simply reply to this email.</p>
-<p style="color:#6b6b6b">Butterfly Coaching Academy<br><a href="${escapeHtml(home)}" style="color:#6b6b6b">${escapeHtml(site.replace(/^https?:\/\//, ""))}</a></p>
+    html: `<div style="background:#f6f4ef;padding:24px 12px">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:20px;padding:32px 28px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#2b2b2b">
+<p style="margin:0 0 24px"><img src="${escapeHtml(logo)}" width="180" height="50" alt="Butterfly Coaching Academy" style="display:block;border:0;height:auto"></p>
+${p("Hello there! 🦋", "font-size:18px")}
+${p("<strong>Thank you for choosing Butterfly Coaching Academy!</strong>")}
+${p("We're delighted to have you here. 💛")}
+${p("Your requested guide is ready, and we're excited for you to explore it!")}
+${p("📖 <strong>Your guide is just one click away.</strong>")}
+<p style="margin:8px 0 28px;text-align:center"><a href="${escapeHtml(url)}" style="display:inline-block;background:#f5b700;color:#1f1f1f;font-weight:bold;letter-spacing:0.04em;text-decoration:none;padding:14px 28px;border-radius:999px">DOWNLOAD YOUR FREE GUIDE</a></p>
+${p("We hope this resource brings you valuable insights, fresh perspectives, and practical guidance to support you on your journey of personal growth and transformation.")}
+${p("At <strong>Butterfly Coaching Academy</strong>, we believe that every individual has the potential to grow, transform, and create a more fulfilling life. We're happy to be a small part of your journey.")}
+${p("✨ <strong>A little reminder:</strong> Every great transformation begins with a single step. We're glad you've taken yours!")}
+${p("Should you have any questions or need assistance, simply reply to this email. We'd love to hear from you.")}
+<p style="margin:24px 0 0">With warmth and gratitude,<br><strong>Team Butterfly Coaching Academy</strong> 🦋<br><span style="color:#6b6b6b">Grow. Transform. Flourish.</span></p>
+<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #eeeeee;font-size:13px;color:#8a8a8a"><a href="${escapeHtml(home)}" style="color:#8a8a8a">${escapeHtml(site.replace(/^https?:\/\//, ""))}</a></p>
+</div>
 </div>`,
     // Resend fetches the file itself, so it must be on a public https address (the live site).
     attachments: url.startsWith("https://") ? [{ filename: download.filename, path: url }] : undefined,
